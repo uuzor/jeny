@@ -37,6 +37,7 @@ export default function Page() {
   const [title] = useState("Untitled chat");
   const [showBoard, setShowBoard] = useState(true);
   const [previewFile, setPreviewFile] = useState<AiFile | null>(null);
+  const [bots, setBots] = useState<{ id: string; name: string }[]>([{ id: "grok", name: "Grok" }]);
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -148,7 +149,19 @@ export default function Page() {
         boardOpen={previewFile ? true : showBoard}
         onBoardClose={() => (previewFile ? setPreviewFile(null) : setShowBoard(false))}
         toast={toast}
-        sidebar={<Sidebar onShowBoard={() => setShowBoard(true)} onToast={showToast} />}
+        sidebar={
+          <Sidebar
+            onShowBoard={() => setShowBoard(true)}
+            onToast={showToast}
+            bots={bots}
+            onBotClick={(id) => showToast(`${id} — coming soon`)}
+            onAddBot={() => {
+              const n = bots.length + 1;
+              setBots((p) => [...p, { id: `bot${n}`, name: `Bot ${n}` }]);
+              showToast(`Bot ${n} added`);
+            }}
+          />
+        }
         board={<Board open={showBoard} onClose={() => setShowBoard(false)} onPreview={setPreviewFile} onToast={showToast} />}
         preview={previewFile ? <Preview file={previewFile} onClose={() => setPreviewFile(null)} /> : null}
         previewActive={!!previewFile}

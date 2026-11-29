@@ -1,7 +1,20 @@
 "use client";
-import { SbAvatar, SbBtn, SbLogo, SbSep } from "./Sidebar.sub";
+import { SbAvatar, SbBots, SbBtn, SbLogo, SbSep } from "./Sidebar.sub";
 
-export function Sidebar({ onShowBoard, onToast }: { onShowBoard: () => void; onToast: (m: string) => void }) {
+export function Sidebar({
+  onShowBoard,
+  onToast,
+  bots,
+  onBotClick,
+  onAddBot,
+}: {
+  onShowBoard: () => void;
+  onToast: (m: string) => void;
+  bots?: { id: string; name: string }[];
+  onBotClick?: (id: string) => void;
+  onAddBot?: () => void;
+}) {
+  const list = bots ?? [{ id: "grok", name: "Grok" }];
   return (
     <nav className="lumi-sidebar" aria-label="Primary">
       <SbLogo />
@@ -29,6 +42,8 @@ export function Sidebar({ onShowBoard, onToast }: { onShowBoard: () => void; onT
         </svg>
       </SbBtn>
       <SbSep />
+      {/* Bots — where Settings is, many as users create (grok-bot squircle) */}
+      <SbBots bots={list} onBotClick={(id) => (onBotClick ? onBotClick(id) : onToast(`${id} — coming soon`))} onAdd={() => (onAddBot ? onAddBot() : onToast("Create bot — coming soon"))} />
       <SbBtn label="Settings" title="Settings" onClick={() => onToast("Settings — coming soon")}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="3.2" />

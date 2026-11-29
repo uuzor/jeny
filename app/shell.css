@@ -55,8 +55,21 @@
 .lumi-sidebar .sb-btn:hover { background: rgba(0,0,0,.06); color: #161616; }
 .lumi-sidebar .sb-btn.active { background: #fff; color: #161616; box-shadow: 0 1px 2px rgba(0,0,0,.08); border: 1px solid #ececea; }
 .lumi-sidebar .sb-sep { width: 18px; height: 1px; background: #d6d6cf; margin: 8px 0; }
+.lumi-sidebar .sb-bots{ display:flex; flex-direction:column; align-items:center; gap:8px; max-height:220px; overflow:auto; scrollbar-width:none; padding:2px 0; margin:2px 0; }
+.lumi-sidebar .sb-bots::-webkit-scrollbar{display:none}
+.lumi-sidebar .sb-bot{ width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:#fff; border:1px solid #ececea; flex:none; overflow:hidden; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.lumi-sidebar .sb-bot:hover{ border-color:#dcdcd7; box-shadow:0 1px 4px rgba(0,0,0,.08); transform:translateY(-1px); }
+.lumi-sidebar .sb-bot.active{ border-color:#161616; box-shadow:0 1px 6px rgba(0,0,0,.12); }
+.lumi-sidebar .sb-bot-add{ background:#f7f7f8; color:#6b6b72; border-style:dashed; }
+.lumi-sidebar .sb-bot-add:hover{ background:#fff; color:#161616; }
 .lumi-sidebar .sb-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .lumi-sidebar .sb-avatar { width: 32px; height: 32px; border-radius: 50%; background: #cfe0c2; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #1a2b14; }
+
+/* — popup alert / toast (was missing — restore from Chat.html) — */
+.lumi-shell .toast,
+.toast { position: fixed; left: 50%; bottom: 22px; z-index: 40; padding: 10px 16px; border-radius: 12px; background: #17171a; color: #fff; font-size: 13px; font-weight: 500; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.lumi-shell .toast.on,
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 
 /* mobile */
 .mobile-board-btn { display: none; }
