@@ -1,0 +1,334 @@
+<html lang="en" class="cue-cur" data-cur="arrow"><script src="chrome-extension://oljchdcgmibnjbbopolafbjncfhdacjb/inpage.js"></script><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue — live preview</title>
+<!-- React for every compiled preview (src/lib/liveCompile.js, REACT): fetched alongside the component's module
+     instead of after it, which was most of the wait before a preview appeared -->
+<link rel="preconnect" href="https://esm.sh" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react@18.3.1" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react@18.3.1/jsx-runtime" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react-dom@18.3.1/client" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react@18.3.1/es2022/react.mjs" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react@18.3.1/es2022/jsx-runtime.mjs" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react-dom@18.3.1/es2022/client.mjs" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/react-dom@18.3.1/es2022/react-dom.mjs" crossorigin="">
+<link rel="modulepreload" href="https://esm.sh/scheduler@0.23.2/es2022/scheduler.mjs" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f3f3f2; }
+  #root { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+  /* on a phone the component is the screen: it starts at the top and runs nearly edge to edge, as an app does,
+     instead of floating small in the middle of a padded page */
+  @media (max-width: 520px) { #root { place-items: start center; padding: 12px 10px 28px; } }
+  .cue-run-error { font: 500 13px Inter, sans-serif; color: #8a8984; }
+  /* a component that is a whole page (it fills the screen's height with its own background) gets the whole page,
+     as on its video, instead of shrinking to its content in the middle of this one */
+  #root.cue-full { display: block; padding: 0; }
+  #root.cue-full > :first-child { width: 100%; box-sizing: border-box; }
+</style>
+<link id="ac-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap"></head>
+<body>
+<div id="root" class="cue-full"><div class="ac"><style>/* kit-shield: undo Tailwind preflight inside the component (Kit) */
+:where(.ac) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.ac) :where(*), :where(.ac) :where(*)::before, :where(.ac) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.ac) :where(ol, ul, menu) { list-style: revert; }
+:where(.ac) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+:where(.ac) :where(a) { color: revert; text-decoration: revert; }
+:where(.ac) :where(b, strong) { font-weight: revert; }
+:where(.ac) :where(small, sub, sup) { font-size: revert; }
+:where(.ac) :where(code, kbd, samp, pre) { font-family: revert; font-size: revert; font-feature-settings: revert; font-variation-settings: revert; }
+:where(.ac) :where(img, svg, video, canvas, audio, iframe, embed, object) { display: revert; vertical-align: revert; }
+:where(.ac) :where(img, video) { max-width: revert; height: revert; }
+:where(.ac) :where(button, input, select, optgroup, textarea) { font: revert; letter-spacing: revert; color: revert; border-radius: revert; background-color: revert; opacity: revert; }
+:where(.ac) :where(button, input[type="button"], input[type="reset"], input[type="submit"]) { appearance: revert; }
+:where(.ac) :where(textarea) { resize: revert; }
+:where(.ac) :where(table) { text-indent: revert; border-color: revert; border-collapse: revert; }
+:where(.ac) :where(summary) { display: revert; }
+:where(.ac) ::placeholder { color: revert; opacity: revert; }
+.ac{position: relative; width: 100%; text-align: left; font-family: Inter, system-ui, sans-serif; color: #17171a; -webkit-font-smoothing: antialiased; background: #f7f7f8; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 14px;}
+.ac, .ac *{box-sizing: border-box;}
+.ac button, .ac input, .ac textarea{font: inherit; color: inherit;}
+.ac button{background: none; border: 0; padding: 0; cursor: pointer;}
+.ac :focus-visible{outline: 2px solid #3b8ff6; outline-offset: 2px;}
+.ac svg{display: block;}
+.ac .chat{position: relative; width: min(600px, 100%); height: min(700px, calc(100vh - 48px)); display: flex; flex-direction: column; border-radius: 30px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .04), 0 30px 60px -30px rgba(20, 30, 60, .22); transition: width .3s, height .3s, opacity .25s, transform .25s;}
+.ac .chat.big{width: min(780px, 100%); height: min(860px, calc(100vh - 48px));}
+.ac .chat.gone{opacity: 0; transform: translateY(14px) scale(.97); pointer-events: none;}
+.ac .hd{flex: none; display: flex; align-items: center; gap: 4px; height: 58px; padding: 0 16px 0 20px;}
+.ac .ttl{position: relative; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 4px; border-radius: 10px; font-size: 14px; font-weight: 500;}
+.ac .ttl{min-width: 0;}
+.ac .ttl #ttlTx{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ac .ttl:hover{background: #f4f4f5;}
+.ac .ttl .ch{color: #8a8a90; transition: transform .2s;}
+.ac .ttl[aria-expanded="true"] .ch{transform: rotate(180deg);}
+.ac .hd .sp{flex: 1;}
+.ac .pers{display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; margin-right: 14px; cursor: pointer;}
+.ac .sw{position: relative; width: 26px; height: 16px; border-radius: 999px; background: #d4d4d8; transition: background .2s; flex: none;}
+.ac .sw::after{content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left .2s;}
+.ac .pers[aria-checked="true"] .sw{background: #3b8ff6;}
+.ac .pers[aria-checked="true"] .sw::after{left: 12px;}
+.ac .vr{width: 1px; height: 18px; background: #e4e4e7; margin: 0 10px 0 4px;}
+.ac .hb{width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #6b6b72; transition: background .15s, color .15s;}
+.ac .hb:hover{background: #f4f4f5; color: #17171a;}
+.ac .hb[aria-pressed="true"]{color: #3b8ff6;}
+.ac .hb.x{margin-left: 6px; background: #f1f1f2; border-radius: 50%;}
+.ac .pop{position: absolute; z-index: 20; min-width: 200px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 18px 40px -14px rgba(20, 30, 60, .3); display: none;}
+.ac .pop.open{display: block; animation: ac-pin .14s ease-out;}
+@keyframes ac-pin{from { opacity: 0; transform: translateY(-4px); }}
+.ac .pop button{display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; text-align: left; white-space: nowrap;}
+.ac .pop button:hover, .ac .pop button.kb{background: #f4f4f5;}
+.ac .pop button small{margin-left: auto; color: #9a9aa0; font-size: 12px;}
+.ac .pop button[aria-checked="true"]::after{content: ""; margin-left: auto; width: 14px; height: 14px; background: #3b8ff6; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;}
+.ac .pop .danger{color: #dc3b3b;}
+.ac .body{position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 26px 26px 64px; -webkit-mask: linear-gradient(#000 calc(100% - 56px), transparent); mask: linear-gradient(#000 calc(100% - 56px), transparent);}
+.ac .body::-webkit-scrollbar{display: none;}
+.ac .msg{margin-bottom: 22px;}
+.ac .user{display: flex; flex-direction: column; align-items: flex-end; gap: 10px;}
+.ac .atts{position: relative; width: 168px; height: 66px; margin-right: 0;}
+.ac .att{position: absolute; right: 0; top: 0; width: 168px; height: 50px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 6px; border-radius: 12px; background: #f1f1f2; box-shadow: 0 0 0 1px rgba(0, 0, 0, .03); font-size: 12.5px; text-align: left; transition: transform .3s cubic-bezier(.2, .8, .2, 1);}
+.ac .att:first-child{transform: translate(-4px, -12px) rotate(4deg); background: #f6f6f7;}
+.ac .att:last-child{top: 16px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 6px 14px -8px rgba(0, 0, 0, .25);}
+.ac .atts:hover .att:first-child{transform: translate(-178px, 16px) rotate(-1deg);}
+.ac .att i{width: 32px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .05);}
+.ac .att b{display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;}
+.ac .att small{display: block; margin-top: 2px; font-size: 11.5px; color: #8a8a90;}
+.ac .bubble{max-width: 80%; padding: 9px 14px; border-radius: 16px; background: #f1f1f2; font-size: 14px; line-height: 1.45;}
+.ac .bubble q{display: block; margin-bottom: 4px; padding-left: 9px; border-left: 2px solid #9cc6f5; color: #2f7ee6; font-size: 12.5px; quotes: none;}
+.ac .step{display: flex; align-items: center; gap: 14px; height: 24px; margin-bottom: 14px; font-size: 14px; color: #a1a1a7;}
+.ac .spin{width: 22px; height: 22px; flex: none; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 8%, #b9d8fb 8% 20%, transparent 20% 30%, #9cc6f5 30% 45%, transparent 45% 55%, #c9e0fb 55% 70%, transparent 70% 80%, #e2eefd 80%); -webkit-mask: radial-gradient(circle, transparent 8px, #000 8.5px, #000 10px, transparent 10.5px); mask: radial-gradient(circle, transparent 8px, #000 8.5px, #000 10px, transparent 10.5px); animation: ac-spin 1.1s linear infinite;}
+@keyframes ac-spin{to { transform: rotate(360deg); }}
+.ac .shim{background: linear-gradient(90deg, #a1a1a7 0 35%, #e4e4e7 50%, #a1a1a7 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ac-shim 1.6s linear infinite;}
+@keyframes ac-shim{from { background-position: 100% 0; } to { background-position: 0 0; }}
+.ac .step .ok{width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #eaf3fe; color: #3b8ff6;}
+.ac .sec .sh{display: flex; align-items: center; gap: 10px; height: 28px;}
+.ac .sec .dot{width: 22px; display: grid; place-items: center;}
+.ac .sec .dot::before{content: ""; width: 5px; height: 5px; border-radius: 50%; background: #a1a1a7;}
+.ac .sec .sh b{font-size: 14px; font-weight: 600;}
+.ac .ts{display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 7px; background: #f4f4f5; font-size: 12.5px; color: #55555c; font-variant-numeric: tabular-nums;}
+.ac .ts svg{color: #3b8ff6;}
+.ac .ts:hover{background: #eaf3fe;}
+.ac .fold{width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #8a8a90; background: #f4f4f5; transition: transform .2s;}
+.ac .fold[aria-expanded="false"]{transform: rotate(180deg);}
+.ac .sb{display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s; margin: 8px 0 0 10px; padding-left: 26px; border-left: 1px solid #ececee;}
+.ac .sb.shut{grid-template-rows: 0fr;}
+.ac .sb > div{overflow: hidden;}
+.ac .sb p{margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #232327;}
+.ac .sb p::selection, .ac .sb mark::selection{background: #d4e7fd;}
+.ac mark.q{background: #eaf3fe; color: #2f7ee6; border-radius: 4px; padding: 1px 0; box-shadow: 0 0 0 2px #eaf3fe;}
+.ac .caret{display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px; border-radius: 2px; background: #3b8ff6; animation: ac-blink .9s steps(2) infinite;}
+@keyframes ac-blink{50% { opacity: 0; }}
+.ac .empty{height: 100%; display: grid; place-content: center; text-align: center; color: #6b6b72; font-size: 14px;}
+.ac .empty b{display: block; margin-bottom: 6px; font-size: 20px; font-weight: 500; color: #17171a;}
+.ac .reply{position: absolute; z-index: 15; display: none; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 9px; background: #3b8ff6; color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 8px 18px -8px rgba(59, 143, 246, .8); transform: translate(-50%, -100%);}
+.ac .reply.on{display: inline-flex; animation: ac-rin .14s ease-out;}
+@keyframes ac-rin{from { opacity: 0; transform: translate(-50%, calc(-100% + 4px)); }}
+.ac .reply:hover{background: #2f7ee6;}
+.ac .grip{position: relative; z-index: 2; flex: none; display: grid; place-items: center; height: 14px; margin-top: -10px; cursor: pointer;}
+.ac .grip::before{content: ""; width: 34px; height: 4px; border-radius: 2px; background: #e4e4e7; transition: background .15s;}
+.ac .grip:hover::before{background: #c4c4c9;}
+.ac .sug{flex: none; margin: 0 14px 10px; padding: 10px 14px 12px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 12px 30px -16px rgba(20, 30, 60, .25); display: grid; grid-template-rows: auto 1fr; transition: opacity .2s, margin .25s;}
+.ac .sug.shut{display: none;}
+.ac .keys{display: flex; align-items: center; gap: 6px; height: 22px; font-size: 11.5px; color: #8a8a90;}
+.ac .keys kbd{min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; display: inline-grid; place-items: center; background: #f1f1f2; font: 500 10.5px Inter, sans-serif; color: #6b6b72;}
+.ac .keys .gap{width: 14px;}
+.ac .keys .r{margin-left: auto;}
+.ac .sug ul{list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px;}
+.ac .sug li button{display: inline-flex; align-items: center; gap: 14px; height: 38px; padding: 0 14px 0 12px; border-radius: 12px; font-size: 14px; text-align: left; transition: background .12s, padding .15s;}
+.ac .sug li button svg{color: #3b8ff6; flex: none;}
+.ac .sug li button.act{background: #f4f4f5; padding-left: 16px;}
+.ac .comp{flex: none; margin: 0 14px 14px; padding: 6px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1.5px #a9cdf7, 0 0 0 5px rgba(59, 143, 246, .08), 0 10px 24px -14px rgba(59, 143, 246, .5); transition: box-shadow .2s;}
+.ac .comp:focus-within{box-shadow: 0 0 0 1.5px #6faef4, 0 0 0 5px rgba(59, 143, 246, .14), 0 10px 24px -14px rgba(59, 143, 246, .6);}
+.ac .quote{display: flex; align-items: center; gap: 12px; height: 34px; margin-bottom: 2px; padding: 0 10px 0 14px; border-radius: 14px; background: #eaf3fe; color: #2f7ee6; font-size: 13.5px;}
+.ac .quote[hidden]{display: none;}
+.ac .quote span{flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ac .quote button{width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;}
+.ac .quote button:hover{background: #d9e9fd;}
+.ac .files{display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px 0;}
+.ac .files:empty{display: none;}
+.ac .file{display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 9px; border-radius: 9px; background: #f4f4f5; font-size: 12.5px;}
+.ac .file button{width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #8a8a90;}
+.ac .file button:hover{background: #e4e4e7; color: #17171a;}
+.ac textarea{display: block; width: 100%; min-height: 44px; max-height: 120px; resize: none; border: 0; outline: 0; padding: 12px 10px 4px; background: none; font-size: 14.5px; line-height: 1.45;}
+.ac textarea::placeholder{color: #a1a1a7;}
+.ac textarea:focus-visible{outline: none;}
+.ac .tools{display: flex; align-items: center; gap: 4px; padding: 4px 2px 2px 4px; position: relative;}
+.ac .tb{width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #6b6b72; transition: background .15s, color .15s;}
+.ac .tb:hover{background: #f4f4f5; color: #17171a;}
+.ac .tb[aria-pressed="true"]{color: #3b8ff6; background: #eaf3fe;}
+.ac .model{display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 9px; border-radius: 10px; background: #eef6ef; color: #1f5131; font-size: 13.5px; font-weight: 500;}
+.ac .model:hover{background: #e3f0e5;}
+.ac .tools .sp{flex: 1;}
+.ac .mic.rec{color: #fff; background: #ef4444;}
+.ac .mic.rec svg rect{animation: ac-wave .6s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box;}
+.ac .mic.rec svg rect:nth-child(2){animation-delay: .15s;}
+.ac .mic.rec svg rect:nth-child(3){animation-delay: .3s;}
+.ac .mic.rec svg rect:nth-child(4){animation-delay: .45s;}
+@keyframes ac-wave{from { transform: scaleY(.4); }}
+.ac .send{width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #3b8ff6; color: #fff; transition: background .15s, transform .15s;}
+.ac .send:hover{background: #2f7ee6;}
+.ac .send:active{transform: scale(.94);}
+.ac .send.stop{background: #17171a;}
+.ac .shake{animation: ac-shake .3s;}
+@keyframes ac-shake{25% { transform: translateX(-3px); } 75% { transform: translateX(3px); }}
+.ac .launch{position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; display: none; place-items: center; background: #3b8ff6; color: #fff; box-shadow: 0 14px 30px -10px rgba(59, 143, 246, .8);}
+.ac .launch.on{display: grid; animation: ac-pin .2s ease-out;}
+.ac .toast{position: fixed; left: 50%; bottom: 22px; z-index: 40; padding: 10px 16px; border-radius: 12px; background: #17171a; color: #fff; font-size: 13px; font-weight: 500; transform: translate(-50%, 14px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;}
+.ac .toast.on{opacity: 1; transform: translate(-50%, 0);}
+@media (max-width: 560px){.ac{padding: 8px;}
+.ac .chat, .ac .chat.big{height: calc(100dvh - 16px); border-radius: 24px;}
+.ac .hd{padding: 0 10px 0 12px;}
+.ac .pers{margin-right: 6px; font-size: 13px;}
+.ac .vr{margin: 0 4px 0 0;}
+.ac .hd .opt{display: none;}
+.ac .body{padding: 20px 16px 64px;}
+.ac .sb{margin-left: 6px; padding-left: 18px;}
+.ac .atts:hover .att:first-child{transform: translate(-4px, -12px) rotate(4deg);}
+.ac .keys .hint{display: none;}}
+@media (prefers-reduced-motion: reduce){.ac, .ac *, .ac *::before, .ac *::after{animation: none !important; transition: none !important;}}</style><section class="chat" id="chat" aria-label="AI chat"><header class="hd"><button class="ttl" id="ttl" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 3 6l-3.5 1 1-3.2"></path><path d="M12 8.5v3.5l2.2 1.4"></path></svg><span id="ttlTx">Untitled chat</span><svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button><div class="pop" id="histPop" role="menu" style="left: 16px; top: 52px;"><button role="menuitem" data-chat="0">Untitled chat <small>now</small></button><button role="menuitem" data-chat="1">Pricing page copy <small>2 h</small></button><button role="menuitem" data-chat="2">Q3 research plan <small>Mon</small></button></div><span class="sp"></span><div class="pers" id="pers" role="switch" aria-checked="true" tabindex="0">Memory <span class="sw"></span></div><span class="vr"></span><button class="hb" id="newBtn" aria-label="New chat" title="New chat"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"></path></svg></button><button class="hb opt" id="capBtn" aria-label="Capture the screen" title="Capture the screen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 9v6M9 12h6"></path></svg></button><button class="hb opt" id="dockBtn" aria-label="Dock to the side" aria-pressed="false" title="Dock to the side"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3.5"></rect><path d="M13 4v16"></path><path d="M14 5h4.5v14H14z" fill="currentColor" stroke="none" opacity=".9"></path></svg></button><button class="hb" id="bigBtn" aria-label="Expand" aria-pressed="false" title="Expand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></button><button class="hb" id="moreBtn" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg></button><div class="pop" id="morePop" role="menu" style="right: 16px; top: 52px;"><button role="menuitem" data-act="copy">Copy the last answer</button><button role="menuitem" data-act="export">Export as Markdown</button><button role="menuitem" data-act="clear" class="danger">Clear this chat</button></div><button class="hb x" id="closeBtn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></header><div class="body" id="body" aria-live="polite"><div class="msg user"><div class="atts"><button class="att" title="Research notes"><i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="#34a853"></path><path d="M14 3v4h4" fill="#1e8e3e"></path><path d="M9 12h6M9 15h6M9 18h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path></svg></i><span><b>Research notes</b><small>Google Docs</small></span></button><button class="att" title="Design review sync"><i><svg width="18" height="18" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3" fill="#2d8cff"></rect><path d="M16 10.5l5-3v9l-5-3z" fill="#2d8cff"></path><path d="M6 10h6M6 13.5h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"></path></svg></i><span><b>Design review sync</b><small>Mar 4, 2026</small></span></button></div><div class="bubble">Summarise the key decisions</div></div><div class="msg ai" data-i="1"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Rethinking the Onboarding Flow</b><button class="ts" data-ts="2:15">2:15<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>In the review, the team agreed the current onboarding asks for too much too early: five setup screens before anyone sees the product. The new direction is a guided first task that shows value within a minute, with preferences collected later and only when they matter. Ideas to reduce drop-off in the first session included a skippable tour, smart defaults, and a short checklist that celebrates progress.</p><p>Engineering flagged that templates must load instantly, so the first release will ship three starter projects and measure completion before adding more. Design will prototype two versions of the welcome screen and test them with eight customers next week.</p></div></div></div></div><div class="msg user"><div class="bubble">hii</div></div><div class="msg ai" data-i="3"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Quick take</b><button class="ts" data-ts="1:05">1:05<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>Here is what the review says about “hii”. The team wants the first minute to feel guided and useful, so anything that delays the first finished task is a candidate to cut or move later.</p><p>The next review is planned once the welcome-screen test has results.</p></div></div></div></div><div class="msg user"><div class="bubble">What causes early drop-off?</div></div><div class="msg ai" data-i="5"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Why people leave early</b><button class="ts" data-ts="4:02">4:02<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>Most people who leave do it on the third setup screen, where they are asked to invite teammates before they have seen anything worth sharing. The second spike is an empty workspace: with nothing on screen, the next step is unclear.</p><p>Moving invites after the first finished task and opening on a starter project should remove both.</p></div></div></div></div><div class="msg user"><div class="bubble">hi</div></div><div class="msg ai" data-i="7"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Quick take</b><button class="ts" data-ts="1:05">1:05<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>Here is what the review says about “hi”. The team wants the first minute to feel guided and useful, so anything that delays the first finished task is a candidate to cut or move later.</p><p>The next review is planned once the welcome-screen test has results.</p></div></div></div></div><div class="msg user"><div class="bubble">Which onboarding steps can we cut?</div></div><div class="msg ai" data-i="9"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Steps to remove or defer</b><button class="ts" data-ts="6:40">6:40<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>Three of the five screens can go. Workspace naming can default to the company domain, theme choice can move to settings, and the role survey can wait until the second session.</p><p>Keep the sign-in and the first task; everything else becomes an optional checklist item.</p></div></div></div></div><div class="msg user"><div class="bubble">What causes early drop-off?</div></div><div class="msg ai" data-i="11"><div class="step"><span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Read 2 sources</div><div class="sec"><div class="sh"><span class="dot"></span><b>Why people leave early</b><button class="ts" data-ts="4:02">4:02<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"></path></svg></button><button class="fold" aria-label="Fold the answer" aria-expanded="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button></div><div class="sb"><div><p>Most people who leave do it on the third setup screen, where they are asked to invite teammates before they have seen anything worth sharing. The second spike is an empty workspace: with nothing on screen, the next step is unclear.</p><p>Moving invites after the first finished task and opening on a starter project should remove both.</p></div></div></div></div></div><button class="reply" id="reply" style=""><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.5V13c0-3.6 1.6-6 5-7l.7 1.6C8 8.4 7.3 9.6 7.2 11H10v6.5zM13.5 17.5V13c0-3.6 1.6-6 5-7l.7 1.6c-1.7.8-2.4 2-2.5 3.4h2.8v6.5z"></path></svg>Reply</button><div class="grip" id="grip" role="button" tabindex="0" aria-label="Show or hide follow-ups" aria-expanded="true"></div><div class="sug" id="sug"><div class="keys"><kbd>▲</kbd><kbd>▼</kbd><span class="hint">to navigate</span><span class="gap"></span><kbd>↵</kbd><span class="hint">to select</span><span class="r"><kbd>esc</kbd> <span class="hint">to close</span></span></div><ul id="sugList" role="listbox" aria-label="Follow-up questions"><li><button role="option" data-i="0" class="" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>How do we test the new welcome screen?</button></li><li><button role="option" data-i="1" class="act" aria-selected="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Which onboarding steps can we cut?</button></li><li><button role="option" data-i="2" class="" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>What does a good first task look like?</button></li></ul></div><div class="comp" id="comp"><div class="quote" id="quote" hidden=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"></path><path d="M5 10h9a5 5 0 0 1 5 5v3"></path></svg><span id="quoteTx"></span><button id="quoteX" aria-label="Remove the quote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="files" id="files"></div><textarea id="ta" rows="1" placeholder="Ask anything" aria-label="Message" style="height: 44px;"></textarea><div class="tools"><button class="tb" id="clip" aria-label="Attach a file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.6 7.6a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg></button><button class="model" id="modelBtn" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"></stop><stop offset=".55" stop-color="#3b8ff6"></stop><stop offset="1" stop-color="#a855f7"></stop></linearGradient></defs><path d="M12 2c.6 4.8 4.2 9.4 10 10-5.8.6-9.4 5.2-10 10-.6-4.8-4.2-9.4-10-10 5.8-.6 9.4-5.2 10-10z" fill="url(#spk)"></path></svg><span id="modelTx">Nova 2 Pro</span></button><div class="pop" id="modelPop" role="menu" style="left: 40px; bottom: 42px;"><button role="menuitemradio" data-model="Nova 2 Pro" aria-checked="true">Nova 2 Pro <small>Best answers</small></button><button role="menuitemradio" data-model="Nova 2 Flash" aria-checked="false">Nova 2 Flash <small>Fast</small></button><button role="menuitemradio" data-model="Nova Mini" aria-checked="false">Nova Mini <small>Light</small></button></div><button class="tb" id="web" aria-label="Search the web" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5S14.4 18.1 12 20.5C9.6 18.1 8.5 15.3 8.5 12S9.6 5.9 12 3.5z"></path></svg></button><button class="tb" id="toolsBtn" aria-label="More tools" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button><div class="pop" id="toolsPop" role="menu" style="left: 150px; bottom: 42px;"><button role="menuitem" data-tool="Summarise">Summarise the chat</button><button role="menuitem" data-tool="Translate">Translate the last answer</button><button role="menuitem" data-tool="Shorter">Make it shorter</button></div><span class="sp"></span><button class="tb mic" id="mic" aria-label="Dictate" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="2" height="6" rx="1"></rect><rect x="8.5" y="6" width="2" height="12" rx="1"></rect><rect x="13" y="8" width="2" height="8" rx="1"></rect><rect x="17.5" y="10" width="2" height="4" rx="1"></rect></svg></button><button class="send" id="send" aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div></div></section><button class="launch" id="launch" aria-label="Open the chat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 3 6l-3.5 1 1-3.2"></path></svg></button><div class="toast" id="toast" role="status">Opening “Q3 research plan” (demo)</div></div></div>
+<script>
+  /* inspect guard, as on the site (src/lib/inspectGuard.js): no right-click menu, no quick DevTools / view-source keys;
+     text fields keep their menu; off on localhost, for anyone with localStorage 'cue-inspect' = '1', and for Cue+ members
+     (the page around the preview says so) */
+  (function () {
+    function skip() { try { if (window.parent !== window && window.parent.__cueInspectOk) return true; } catch (e) { /* another site's page */ } try { return /^(localhost|127\.0\.0\.1|.*\.local)$/.test(location.hostname) || localStorage.getItem('cue-inspect') === '1'; } catch (e) { return false; } }
+    addEventListener('contextmenu', function (e) { if (skip() || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return; e.preventDefault(); }, true);
+    addEventListener('keydown', function (e) {
+      if (skip()) return;
+      var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+      if (k === 'f12' || (mod && e.shiftKey && 'ijc'.indexOf(k) > -1 && k) || (e.metaKey && e.altKey && 'ijcu'.indexOf(k) > -1 && k) || (mod && !e.shiftKey && k === 'u')) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  })();
+</script>
+<!--
+  The live page for components published from Admin (Live preview → Build → Publish). It runs the component's
+  compiled module from the "live" storage bucket: ?id=<library id>&v=<publish version>. Admin's own preview passes
+  ?src=<blob url> to run a build before it is published. React and any other package come from esm.sh.
+-->
+<script type="module">
+  const q = new URLSearchParams(location.search)
+  const id = q.get('id'), v = q.get('v') || '', blob = q.get('src')
+  const src = blob && blob.startsWith('blob:') ? blob
+    : /^[a-z0-9_-]+$/i.test(id || '') ? `https://rkinvrdjbmoozjzmqshn.supabase.co/storage/v1/object/public/live/${id}.js?v=${encodeURIComponent(v)}` : null
+  const fail = (msg) => { const r = document.getElementById('root'); r.innerHTML = ''; const p = document.createElement('p'); p.className = 'cue-run-error'; p.textContent = msg; r.appendChild(p); window.__cueRunError = msg }
+  // whole-page components: once it renders (however long its packages take), one at least as tall as the screen
+  // takes the full width; checked again as it settles and on resize
+  const fit = () => {
+    const r = document.getElementById('root'), el = r.firstElementChild
+    if (!el || r.classList.contains('cue-full')) return
+    const mh = parseFloat(getComputedStyle(el).minHeight) || 0
+    if (mh >= innerHeight - 1 || el.getBoundingClientRect().height >= innerHeight - 1) r.classList.add('cue-full')
+  }
+  const watch = () => {
+    const mo = new MutationObserver(fit)
+    mo.observe(document.getElementById('root'), { childList: true, subtree: true })
+    addEventListener('resize', fit)
+    addEventListener('load', fit)
+  }
+  if (!src) fail('No component to run.')
+  else { watch(); import(src).catch((e) => fail('This preview could not start. ' + (e && e.message ? e.message : ''))) }
+</script>
+<!-- Added to every live preview by build-live.mjs: the blue pointer from the videos in place of the system cursor
+     (mouse and trackpad only), and a soft tick and ring on each click. The pointer is a real CSS cursor, drawn by the
+     system like any cursor, so it moves with the mouse however busy the page is (a pointer drawn by script runs on
+     the page's main thread, which the library page and its previews share, and trailed behind); a cursor image also
+     keeps its size on screen however much the preview is scaled down. Where the component asks for the hand (its
+     own cursor: pointer for links, buttons, anything clickable; grab for anything to drag) the pointer becomes a
+     blue hand; in text fields the system's text cursor stays. -->
+<style>
+  html.cue-cur[data-cur="arrow"], html.cue-cur[data-cur="arrow"] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 29.5 29.5'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeDropShadow dx='0' dy='1.6' stdDeviation='1.4' flood-color='%232554dc' flood-opacity='.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M4.6 3.1c-.6-.3-1.3.3-1 1l6 16.4c.3.7 1.3.7 1.5 0l2.2-6.2c.1-.3.4-.6.7-.7l6.2-2.2c.7-.2.7-1.2 0-1.5z' fill='%233b6cf6' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto !important;
+  }
+  html.cue-cur[data-cur="hand"], html.cue-cur[data-cur="hand"] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeDropShadow dx='0' dy='1.2' stdDeviation='1' flood-color='%232554dc' flood-opacity='.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M7.6 4.3a1.6 1.6 0 0 1 3.2 0V9.6a1.4 1.4 0 0 1 2.8 0v.8a1.4 1.4 0 0 1 2.8 0v.8a1.3 1.3 0 0 1 2.6 0V15c0 3.6-2.6 6.5-6.2 6.5h-1.4c-2 0-3.3-.8-4.5-2.1L3.4 15.6a1.4 1.4 0 0 1 2.1-1.9l2.1 1.5z' fill='%233b6cf6' stroke='%23fff' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M10.8 9.8v3M13.6 10.6v2.6M16.4 11.4v2.2' stroke='%23fff' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") 9 3, pointer !important;
+  }
+  .cue-ring { position: fixed; z-index: 2147483646; pointer-events: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #3b6cf6; animation: cuering .5s ease-out forwards; }
+  @keyframes cuering { from { opacity: .8; transform: scale(.3); } to { opacity: 0; transform: scale(1.4); } }
+</style>
+<script>
+(function () {
+  // tell the page around the frame when the component is actually on screen (not just when the frame has loaded,
+  // which comes before a module has fetched its packages and rendered), so a card keeps its video until then
+  if (window.parent !== window) {
+    const t0 = Date.now();
+    const shown = () => {
+      if (window.__cueRunError) return 'cue-live-failed';
+      const r = document.getElementById('root');
+      const el = r && r.firstElementChild;
+      return el && r.getBoundingClientRect().height > 20 && el.getBoundingClientRect().height > 8 ? 'cue-live-ready' : '';
+    };
+    const look = () => {
+      const s = shown();
+      // two frames after it renders, so the first paint is done before the card swaps to it
+      if (s) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.parent.postMessage({ type: s }, location.origin) } catch {} }));
+      else if (Date.now() - t0 < 20000) setTimeout(look, 50);
+    };
+    look();
+  }
+  // In a library card (?card) the wheel belongs to the library page, never to the component: hand every wheel
+  // turn to the page around the frame (its smooth scroll, or a plain scroll) before the component can catch it,
+  // so a card never stops the page from scrolling. Clicks, drags and hovers still reach the component.
+  if (/[?&]card\b/.test(location.search)) {
+    // (and a card shows what fits, never a scrollbar)
+    document.documentElement.style.overflow = 'hidden';
+    addEventListener('wheel', (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      try {
+        const f = window.frameElement, P = window.parent;
+        const fwd = new P.WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true });
+        if (f && f.dispatchEvent(fwd)) P.scrollBy(e.deltaX, e.deltaY);
+      } catch {}
+    }, { capture: true, passive: false });
+  }
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const root = document.documentElement;
+  root.classList.add('cue-cur');
+  root.dataset.cur = 'arrow';
+  // which cursor the component itself asks for here: read with ours lifted for a moment (only when the pointer
+  // crosses into a new element, never on every move); a hand for anything clickable or draggable, the system's own
+  // cursor in text fields and for resize and the like, the blue arrow everywhere else
+  let over = null;
+  addEventListener('pointerover', (e) => {
+    const el = e.target;
+    if (el === over || !(el instanceof Element)) return;
+    over = el;
+    delete root.dataset.cur;
+    const asked = getComputedStyle(el).cursor;
+    const editable = el.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]),textarea,[contenteditable=""],[contenteditable=true]');
+    const next = /^(pointer|grab|grabbing)$/.test(asked) ? 'hand' : editable || !/^(auto|default)$/.test(asked) ? '' : 'arrow';
+    if (next) root.dataset.cur = next;
+  }, { capture: true, passive: true });
+
+  // a short, soft tick: a bright click on top of a low tap, made here so there is no file to load
+  let ctx = null;
+  const tick = () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime, out = ctx.createGain();
+      out.gain.value = 0.16; out.connect(ctx.destination);
+      const hi = ctx.createOscillator(), hg = ctx.createGain();
+      hi.type = 'triangle'; hi.frequency.setValueAtTime(2400, t); hi.frequency.exponentialRampToValueAtTime(1200, t + 0.03);
+      hg.gain.setValueAtTime(0.0001, t); hg.gain.exponentialRampToValueAtTime(0.5, t + 0.002); hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      hi.connect(hg).connect(out); hi.start(t); hi.stop(t + 0.05);
+      const lo = ctx.createOscillator(), lg = ctx.createGain();
+      lo.type = 'sine'; lo.frequency.setValueAtTime(220, t); lo.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+      lg.gain.setValueAtTime(0.0001, t); lg.gain.exponentialRampToValueAtTime(0.6, t + 0.003); lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      lo.connect(lg).connect(out); lo.start(t); lo.stop(t + 0.08);
+    } catch {}
+  };
+  // the ring on a click, sized by the inverse of the preview's scale so it reads the same on screen (measured only
+  // here, on a click, never while the pointer moves)
+  addEventListener('pointerdown', (e) => {
+    let scale = 1;
+    try { const f = window.frameElement; if (f) scale = Math.max(0.1, f.getBoundingClientRect().width / innerWidth) } catch {}
+    const r = document.createElement('span'), s = 34 / scale;
+    r.className = 'cue-ring'; r.style.width = r.style.height = s + 'px';
+    r.style.left = e.clientX - s / 2 + 'px'; r.style.top = e.clientY - s / 2 + 'px'; r.style.borderWidth = 2 / scale + 'px';
+    document.body.appendChild(r); setTimeout(() => r.remove(), 600);
+    tick();
+  }, true);
+})();
+</script>
+
+
+</body></html>

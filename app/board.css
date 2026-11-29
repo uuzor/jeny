@@ -1,0 +1,29 @@
+/* Board — exact from Board.html aip */
+:where(.aip) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.aip) :where(*), :where(.aip) :where(*)::before, :where(.aip) :where(*)::after { box-sizing: border-box; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.aip) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+:where(.aip) :where(img, svg, canvas) { display: revert; vertical-align: revert; max-width: revert; height: revert; }
+:where(.aip) :where(h1, h3, h4, p) { margin: 0; font-size: inherit; font-weight: inherit; }
+
+.aip { box-sizing: border-box; position: relative; width: 100%; height: var(--aip-h); color: var(--aip-ink); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; container-type: inline-size; overflow: hidden; background: var(--aip-bg); }
+.aip svg { display: block; }
+.aip .aip-row { --aip-pad: 0px; position: relative; display: flex; height: 100%; padding: var(--aip-pad); gap: 16px; }
+.aip.aip-bd .aip-row { --aip-pad: 28px; }
+.aip .aip-card { background: var(--aip-card); border-radius: 22px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.aip:not(.aip-bd) .aip-card { border: 1px solid var(--aip-line); }
+.aip .aip-app { flex: 1; min-width: 0; }
+.aip .aip-bar { height: 60px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 22px; border-bottom: 1px solid #f0f0ee; }
+.aip .aip-logo { display: flex; align-items: center; }
+.aip .aip-crumb { color: #9b9b9b; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aip .aip-crumb b { color: var(--aip-ink); font-weight: 500; }
+.aip .aip-sp { flex: 1; }
+.aip .aip-saved { color: #9b9b9b; font-size: 13px; margin-right: 8px; display: flex; align-items: center; gap: 6px; }
+.aip .aip-saved i { width: 6px; height: 6px; border-radius: 50%; background: #3fae6a; }
+.aip .aip-tg { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #55554f; border: 1px solid var(--aip-line); transition: background .2s, border-color .2s, color .2s; }
+.aip .aip-tg:hover { background: #f6f6f4; }
+.aip .aip-main { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; }
+.aip .aip-main::-webkit-scrollbar { display: none; }
+.aip .aip-doc { width: 540px; max-width: 100%; margin: 0 auto; padding: 64px 24px 40px; box-sizing: content-box; max-width: calc(100% - 48px); }
+.aip .aip-date { color: #9b9b9b; font-size: 13px; }
+.aip .aip-doc h1 { font-size: 34px; font-weight: 400; letter-spacing: -.8px; margin-top: 10px; line-height: 1.2; }
+.aip .aip-doc p { font-size: 15.5px; line-height: 1.7; color: #3a3a3a; margin-top: 18px; border-radius: 6px; transition: background 1.2s; }
