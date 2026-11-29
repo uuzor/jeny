@@ -1,0 +1,73 @@
+/* kit-shield: undo Tailwind preflight inside the component (Kit) */
+:where(.ig) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.ig) :where(*), :where(.ig) :where(*)::before, :where(.ig) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.ig) :where(ol, ul, menu) { list-style: revert; }
+:where(.ig) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+:where(.ig) :where(a) { color: revert; text-decoration: revert; }
+:where(.ig) :where(b, strong) { font-weight: revert; }
+:where(.ig) :where(small, sub, sup) { font-size: revert; }
+:where(.ig) :where(code, kbd, samp, pre) { font-family: revert; font-size: revert; font-feature-settings: revert; font-variation-settings: revert; }
+:where(.ig) :where(img, svg, video, canvas, audio, iframe, embed, object) { display: revert; vertical-align: revert; }
+:where(.ig) :where(img, video) { max-width: revert; height: revert; }
+:where(.ig) :where(button, input, select, optgroup, textarea) { font: revert; letter-spacing: revert; color: revert; border-radius: revert; background-color: revert; opacity: revert; }
+:where(.ig) :where(button, input[type="button"], input[type="reset"], input[type="submit"]) { appearance: revert; }
+:where(.ig) :where(textarea) { resize: revert; }
+:where(.ig) :where(table) { text-indent: revert; border-color: revert; border-collapse: revert; }
+:where(.ig) :where(summary) { display: revert; }
+:where(.ig) ::placeholder { color: revert; opacity: revert; }
+
+.ig{--ink:#1c1c1a;--mute:#8c8b86;--line:#ecebe6;--bg:#f9f8f5;position:relative;width:100%;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);box-sizing:border-box}
+.ig *,.ig *::before,.ig *::after{box-sizing:border-box}
+:where(.ig) button,:where(.ig) input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
+:where(.ig) button{cursor:pointer}
+.ig.bd{background:var(--bg);min-height:100vh;display:flex;justify-content:center;padding:clamp(20px,5vw,56px) 16px}
+.ig-col{width:100%;max-width:460px;display:flex;flex-direction:column}
+.ig-go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 15px;border-radius:12px;background:#1c1c1a;color:#fff;font-size:14px;font-weight:500;transition:background .15s,transform .15s}
+.ig-go:hover{background:#2f45e0}
+.ig-go:active{transform:translate(-50%,-50%) scale(.97)}
+.ig-go svg{width:15px;height:15px}
+.ig-think{display:inline-flex;align-items:center;gap:7px;margin-top:0;font-size:14px;color:#6c6b66;align-self:flex-start}
+.ig-think:hover{color:var(--ink)}
+.ig-star{width:15px;height:15px;color:#e07a5f}
+.ig-star.run{animation:ig-spin 2.4s linear infinite}
+@keyframes ig-spin{to{transform:rotate(360deg)}}
+.ig-think b{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.ig-think svg.ch{width:12px;height:12px;color:var(--mute);transition:transform .25s}
+.ig-think.open svg.ch{transform:rotate(90deg)}
+.ig-log{list-style:none;margin:8px 0 0 22px;padding:0;font-size:12.5px;color:var(--mute);display:grid;gap:4px}
+.ig-log li{display:flex;gap:8px;align-items:center}
+.ig-log li i{width:5px;height:5px;border-radius:50%;background:#cfcdc6}
+.ig-log li.done i{background:#7aa874}
+.ig-log li.now i{background:#e07a5f}
+.ig-tool{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.ig-tool .lg{width:20px;height:20px;border-radius:6px;background:#111;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:-.02em}
+.ig-tool b{font-weight:500}
+.ig-tool span{color:var(--mute)}
+.ig-meta{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:#77766f;width:min(100%,460px)}
+.ig-meta span:last-child{font-variant-numeric:tabular-nums}
+.ig-meta i{font-style:normal;margin:0 7px;color:#c5c4be}
+.ig-frame{position:relative;margin-top:10px;width:min(100%,460px);aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--bg)}
+.ig-dots{position:absolute;inset:0;width:100%;height:100%;transition:opacity .9s}
+.ig-img{position:absolute;inset:0;background:#d4d3cf center/cover no-repeat;will-change:filter,opacity}
+.ig-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.66);border:1px solid rgba(0,0,0,.04);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;color:#55544f;white-space:nowrap;transition:opacity .4s,background .4s,color .4s}
+.ig-pill.dark{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.18);color:#fff}
+.ig-pill svg{width:12px;height:12px;opacity:.7}
+.ig-pill em{font-style:normal;color:#a3a29c;filter:blur(.3px)}
+.ig-pill.dark em{color:rgba(255,255,255,.7)}
+.ig-swap{display:inline-block;animation:ig-fade .35s ease-out}
+@keyframes ig-fade{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.ig-bar{position:absolute;left:14px;right:14px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;transition:opacity .5s}
+.ig-bar i{display:block;height:100%;background:#fff;border-radius:2px;transition:width .25s linear}
+.ig-acts{display:flex;align-items:center;justify-content:space-between;margin-top:10px;width:min(100%,460px)}
+.ig-act{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:7px;font-size:12.5px;color:#77766f;transition:background .15s,color .15s}
+.ig-act:hover{background:#efeee9;color:var(--ink)}
+.ig-act svg{width:13px;height:13px}
+.ig :focus-visible{outline:2px solid #2f45e0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ig *{animation:none!important;transition:none!important}}
+.msg .ig{background:transparent;zoom:0.78}
+.msg .ig-col{max-width:100%}
+.msg .ig-frame{width:100%;max-width:100%}
+.msg .ig .ig-think{font-size:12.5px}
+.msg .ig .ig-tool{font-size:12.5px}
+.msg .ig .ig-meta{font-size:11.5px}
+.msg .ig .ig-frame{border-radius:12px}

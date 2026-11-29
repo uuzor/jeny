@@ -1,0 +1,80 @@
+/* kit-shield — exact from ThinkingTrail.html */
+:where(.tt) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.tt) :where(*), :where(.tt) :where(*)::before, :where(.tt) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.tt) :where(img, svg, video, canvas, audio, iframe, embed, object) { display: revert; vertical-align: revert; }
+:where(.tt) :where(img, video) { max-width: revert; height: revert; }
+:where(.tt) :where(button, input, select, optgroup, textarea) { font: revert; letter-spacing: revert; color: revert; border-radius: revert; background-color: revert; opacity: revert; }
+:where(.tt) :where(button, input[type="button"], input[type="reset"], input[type="submit"]) { appearance: revert; }
+
+/* — exact .tt from ThinkingTrail.html — */
+.tt{--bg:#ffffff;--ink:#1a1a1a;--txt:#2b2b2b;--mute:#8a8a8a;--soft:#6f6f6f;--line:#e8e8e8;--chip:#f1f1f1;--bubble:#f2f2f2;--blue:#3b5bdb;--sheen:#7aa2ff;
+  container-type:inline-size;position:relative;width:min(760px,100%);min-height:520px;background:var(--bg);padding:28px 36px 40px;
+  font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;color:var(--ink);-webkit-font-smoothing:antialiased;box-sizing:border-box;text-align:left}
+.tt.dark{--bg:#141414;--ink:#ededed;--txt:#d6d6d6;--mute:#7a7a7a;--soft:#9a9a9a;--line:#2a2a2a;--chip:#232323;--bubble:#222;--blue:#8aa4ff;--sheen:#b9c9ff}
+.tt *,.tt *::before,.tt *::after{box-sizing:border-box}
+.tt button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.tt .q{display:flex;justify-content:flex-end}
+.tt .q span{max-width:80%;padding:10px 16px;border-radius:18px;background:var(--bubble);font-size:14.5px;line-height:1.45;color:var(--ink)}
+.tt .head{display:inline-flex;align-items:center;gap:10px;margin-top:30px;font-size:14.5px;color:var(--soft);cursor:pointer;user-select:none}
+.tt .head .t{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;margin-left:-2px}
+.tt .head .done{color:var(--soft)}
+.tt .chev{display:inline-grid;place-items:center;width:16px;height:16px;color:var(--soft);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.tt .chev.up{transform:rotate(180deg)}
+.tt .orbw{position:relative;width:18px;height:18px;flex:none}
+.tt .orb{position:absolute;left:-15px;top:-15px;width:48px;height:48px;display:block;pointer-events:none}
+.tt .sheen{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 35%,var(--blue) 45%,var(--sheen) 50%,var(--blue) 55%,var(--soft) 65%,var(--soft) 100%);background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:ttsheen 1.8s linear infinite}
+@keyframes ttsheen{from{background-position:100% 0}to{background-position:0 0}}
+.tt .fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .4s}
+.tt .fold.shut{grid-template-rows:0fr;opacity:0}
+.tt .fold>div{min-height:0;overflow:hidden}
+.tt .trail{position:relative;padding:14px 0 4px}
+.tt .st{position:relative;display:grid;grid-template-columns:22px 1fr;column-gap:12px;padding-bottom:16px;animation:ttin .35s ease both}
+.tt .st:not(:last-child)::before{content:'';position:absolute;left:10.5px;top:24px;bottom:2px;width:1px;background:var(--line)}
+@keyframes ttin{from{opacity:0;transform:translateY(-3px)}}
+.tt .st .ic{width:22px;height:22px;display:grid;place-items:center;color:var(--mute)}
+.tt .st .lb{display:inline-flex;align-items:center;gap:6px;min-height:22px;font-size:14px;color:var(--soft);justify-self:start}
+.tt .st .lb .chev{width:14px;height:14px}
+.tt .st .body{grid-column:2;margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--txt)}
+.tt .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;grid-column:2}
+.tt .chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px 0 8px;border-radius:14px;background:var(--chip);font-size:13px;color:var(--txt);animation:ttchip .35s cubic-bezier(.2,.8,.2,1) both;text-decoration:none}
+.tt .chip img{width:14px;height:14px;border-radius:3px;flex:none}
+@keyframes ttchip{from{opacity:0;transform:scale(.9)}}
+.tt .spin{animation:ttspin 1s steps(8) infinite}
+@keyframes ttspin{to{transform:rotate(360deg)}}
+.tt .ans{margin-top:18px;font-size:15.5px;line-height:1.7;color:var(--ink)}
+.tt .ans p{margin:0 0 16px}
+.tt .cite{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 6px;margin-left:6px;border-radius:11px;background:var(--chip);font-size:12px;color:var(--soft);vertical-align:1px;animation:ttchip .3s both;white-space:nowrap}
+.tt .cite img{width:12px;height:12px;border-radius:2px}
+.tt .caret{display:inline-block;width:7px;height:17px;margin-left:2px;vertical-align:-2px;background:var(--ink);animation:ttblink 1s steps(2) infinite}
+@keyframes ttblink{50%{opacity:0}}
+.tt .again{position:absolute;right:20px;bottom:14px;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mute);transition:color .2s,opacity .4s}
+.tt .again:hover{color:var(--ink)}
+@container (max-width: 520px){
+  .tt{padding:20px 18px 44px;font-size:14.5px}
+  .tt .q span{max-width:92%}
+  .tt .ans{font-size:15px}
+}
+@media (prefers-reduced-motion: reduce){.tt *,.tt *::before,.tt *::after{animation:none!important;transition:none!important}.tt .sheen{color:var(--blue)}}
+
+/* — chat overrides: make .tt fit inside the chat card — */
+.tt.tt-chat{
+  width:100%;min-height:auto;padding:0;background:transparent;container-type:normal;max-width:100%;overflow:visible;
+  font-size:13.5px;display:flex;flex-direction:column;
+}
+.tt.tt-chat .head{margin-top:0;font-size:13.5px;max-width:100%;overflow:visible;flex:none}
+.tt.tt-chat .trail{padding:10px 0 4px;max-width:100%;width:100%}
+.tt.tt-chat .fold{display:block;max-width:100%;width:100%;flex:none;position:relative;transition:opacity .3s;grid-template-rows:none !important;height:auto !important;min-height:0;overflow:visible}
+.tt.tt-chat .fold.shut{display:none !important;height:0 !important;overflow:hidden !important}
+.tt.tt-chat .fold>div{height:auto !important;min-height:0 !important;overflow:visible !important}
+.tt.tt-chat .st{padding-bottom:12px;max-width:100%}
+.tt.tt-chat .st .body{font-size:13px;overflow-wrap:break-word;word-break:break-word;max-width:100%}
+.tt.tt-chat .chips{max-width:100%;overflow-wrap:break-word}
+.tt.tt-chat .chip{height:24px;font-size:12px;max-width:100%}
+.tt.tt-chat .ans{margin-top:10px;font-size:13.5px;line-height:1.6;max-width:100%;overflow-wrap:break-word;word-break:break-word;flex:none;width:100%;display:block;clear:both}
+.tt.tt-chat .ans p{margin:0 0 10px;max-width:100%}
+.tt.tt-chat .ans p:last-child{margin-bottom:0}
+.tt.tt-chat .cite{height:20px;font-size:11px}
+/* override .ac .fold button styles that leak into trail */
+.ac .tt.tt-chat .fold{width:100% !important;height:auto !important;max-width:100% !important;border-radius:0 !important;background:transparent !important;display:block !important;grid-template-rows:none !important}
+.ac .tt.tt-chat .fold.shut{display:none !important}
