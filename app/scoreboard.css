@@ -1,6 +1,16 @@
-/* Scoreboard — board page with priority lanes + notes stack */
+/* Scoreboard — board page with priority lanes + notes stack + bento from bento.html */
 .sb-board{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px}
 .sb-board::-webkit-scrollbar{display:none}
+.sb-bento{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;width:100%;align-items:start}
+.sb-bento-notes{grid-column:span 2;align-self:start}
+.sb-bento-tasks{grid-column:span 3;align-self:start}
+.sb-bento-sug{grid-column:span 3;align-self:start}
+.sb-bento-overview{grid-column:span 2;align-self:start}
+.sb-bento-updates{grid-column:span 5;align-self:start}
+@media (max-width:900px){
+  .sb-bento{grid-template-columns:1fr}
+  .sb-bento-notes,.sb-bento-tasks,.sb-bento-sug,.sb-bento-overview,.sb-bento-updates{grid-column:span 1}
+}
 
 /* Notes row at top — icon + name, click to expand stack */
 .sb-notes{border:1px solid #ececea;background:#fff;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:10px;transition:border-color .18s}
@@ -74,3 +84,38 @@
 .sb-up-tx b{display:block;font-size:13.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-up-go{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#18a957;color:#fff;flex:none;box-shadow:0 1px 4px rgba(24,169,87,.25)}
 .sb-up-go.done{background:#18a957}
+
+/* Notion-style task widget (bento right) — compact, fits bento row */
+.notion{background:#fff;border:1px solid #ececea;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:none}
+.notion-head{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #f0f0ee}
+.notion-head b{font-size:13.5px;font-weight:600;letter-spacing:-.2px}
+.notion-head .sp{flex:1}
+.notion-head .nt-new{height:26px;padding:0 10px;border-radius:8px;background:#111;color:#fff;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.notion-head .nt-new:hover{background:#222}
+.notion-toolbar{height:34px;flex:none;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid #f5f5f3;background:#fcfcfb}
+.notion-toolbar .nt-chip{height:24px;padding:0 8px;border-radius:7px;background:#f4f4f2;border:1px solid #ececea;font-size:12px;color:#6b6b72;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.notion-thead{height:30px;flex:none;display:flex;align-items:center;gap:0;padding:0 8px;background:#f9f9f7;border-bottom:1px solid #f0f0ee;font-size:11.5px;font-weight:500;color:#8a8a90;letter-spacing:.1px}
+.notion-thead span{padding:0 6px}
+.notion-body{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+.notion-body::-webkit-scrollbar{display:none}
+.notion-row{height:42px;flex:none;display:flex;align-items:center;gap:0;padding:0 8px;border-bottom:1px solid #f5f5f3;font-size:13px;transition:background .12s}
+.notion-row:hover{background:#fafaf9}
+.notion-row.done{opacity:.55}
+.notion-row.done .nt-name{text-decoration:line-through}
+.notion-cell{padding:0 6px;min-width:0;display:flex;align-items:center;gap:6px}
+.notion-cell.cb{width:32px;flex:none;justify-content:center}
+.notion-cell.name{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notion-cell.pri{width:78px;flex:none}
+.notion-cell.due{width:98px;flex:none;color:#6b6b72;font-size:12.5px}
+.notion-cell.fit{width:64px;flex:none;justify-content:flex-end}
+.nt-pri{height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;letter-spacing:.2px}
+.nt-pri.p0{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+.nt-pri.p1{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.nt-pri.p2{background:#f4f4f5;color:#71717a;border:1px solid #e4e4e7}
+.nt-fit{height:20px;padding:0 6px;border-radius:6px;background:#f4f4f2;border:1px solid #ececea;font-size:11.5px;font-weight:600;color:#52525b;display:inline-flex;align-items:center;gap:4px}
+.nt-fit i{width:6px;height:6px;border-radius:50%;background:#22c55e}
+.nt-fit.mid i{background:#f59e0b}
+.nt-fit.low i{background:#a1a1aa}
+.notion-foot{height:38px;flex:none;display:flex;align-items:center;padding:0 8px;border-top:1px solid #f0f0ee}
+.notion-foot button{width:100%;height:28px;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:13px;color:#6b6b72}
+.notion-foot button:hover{background:#f4f4f2;color:#111}
