@@ -48,28 +48,6 @@ export function Scoreboard({onPreview,onToast}:{onPreview:(f:AiFile)=>void;onToa
   return(
     <div className="sb-board">
       <div className="sb-bento">
-        <div className="sb-bento-notes">
-          <div className={`sb-notes ${notesOpen?"open":""}`}>
-            <button className="sb-notes-head" onClick={()=>setNotesOpen(v=>!v)} aria-expanded={notesOpen}>
-              <span className="sb-notes-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" stroke="#fff"/><path d="M14 3v4h4"/><path d="M9 11h6M9 15h6"/></svg></span>
-              <span className="sb-notes-tx"><b>Notes</b><span>{notes.length} documents • Tap to view</span></span>
-              <span className="sb-notes-chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
-            </button>
-            {!notesOpen?(
-              <div className="sb-notes-atts" aria-hidden>
-                <span className="sb-att"><i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="#0f9d58"/><path d="M14 3v4h4" fill="#0b7a42"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg></i><span><b>{notes[0].name}</b><small>Google Docs</small></span></span>
-                <button className="sb-att" onClick={()=>onPreview(notes[1])} title={notes[1].name}><i><svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="15" rx="2" fill="#2d8cff"/><path d="M7 8h7M7 11.5h7M7 15h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg></i><span><b>{notes[1].name}</b><small>Mar 4, 2026</small></span></button>
-              </div>
-            ):(
-              <div className="sb-notes-list">{notes.map(f=>(
-                <button key={f.id} className="sb-note-row" onClick={()=>onPreview(f)}><i>{f.kind==="gsheet"?<svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="15" rx="2" fill={f.color}/><path d="M7 8h7M7 11.5h7M7 15h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg>:<svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill={f.color}/><path d="M14 3v4h4" fill="#1e8e3e" opacity=".6"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg>}</i><span style={{minWidth:0,textAlign:"left",flex:1}}><b>{f.name}</b><small>{f.meta}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b5b5ae" strokeWidth="1.8" strokeLinecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-              ))}</div>
-            )}
-          </div>
-        </div>
-
-        <div className="sb-bento-tasks"><NotionTasks/></div>
-
         <div className="sb-bento-sug">
           <div style={{marginBottom:8}} className="sb-sec-head"><b>AI Suggestions</b><span>• For today</span><span className="sp"/><span style={{fontSize:11,color:"#9a9aa0",border:"1px solid #ececea",padding:"2px 7px",borderRadius:999,background:"#fff"}}>Priority</span></div>
           <div className="sb-sug-grid">
@@ -96,6 +74,28 @@ export function Scoreboard({onPreview,onToast}:{onPreview:(f:AiFile)=>void;onToa
             <button className="sb-up" onClick={()=>onToast?.("Opened Calendar")}><span className="sb-up-ava"><CalendarIcon/></span><span className="sb-up-tx"><small><em>A</em> Christine · Google Calendar</small><b>Booked Thu, 3:00 PM</b></span><span className="sb-up-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4"><path d="M5 13l4 4L19 7"/></svg></span></button>
             <button className="sb-up" onClick={()=>onToast?.("Opened Slack")}><span className="sb-up-ava"><SlackIcon/></span><span className="sb-up-tx"><small><em>A</em> Christine · Slack</small><b>Posted the weekly update</b></span><span className="sb-up-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4"><path d="M5 13l4 4L19 7"/></svg></span></button>
             <button className="sb-up" onClick={()=>onToast?.("Opened Drive")}><span className="sb-up-ava"><DriveIcon/></span><span className="sb-up-tx"><small><em>A</em> Christine · Google Drive</small><b>Organized 214 files</b></span><span className="sb-up-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4"><path d="M5 13l4 4L19 7"/></svg></span></button>
+          </div>
+        </div>
+
+        <div className="sb-bento-tasks"><NotionTasks/></div>
+
+        <div className="sb-bento-notes">
+          <div className={`sb-notes ${notesOpen?"open":""}`}>
+            <button className="sb-notes-head" onClick={()=>setNotesOpen(v=>!v)} aria-expanded={notesOpen}>
+              <span className="sb-notes-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" stroke="#fff"/><path d="M14 3v4h4"/><path d="M9 11h6M9 15h6"/></svg></span>
+              <span className="sb-notes-tx"><b>Notes</b><span>{notes.length} documents • Tap to view</span></span>
+              <span className="sb-notes-chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </button>
+            {!notesOpen?(
+              <div className="sb-notes-atts" aria-hidden>
+                <span className="sb-att"><i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="#0f9d58"/><path d="M14 3v4h4" fill="#0b7a42"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg></i><span><b>{notes[0].name}</b><small>Google Docs</small></span></span>
+                <button className="sb-att" onClick={()=>onPreview(notes[1])} title={notes[1].name}><i><svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="15" rx="2" fill="#2d8cff"/><path d="M7 8h7M7 11.5h7M7 15h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg></i><span><b>{notes[1].name}</b><small>Mar 4, 2026</small></span></button>
+              </div>
+            ):(
+              <div className="sb-notes-list">{notes.map(f=>(
+                <button key={f.id} className="sb-note-row" onClick={()=>onPreview(f)}><i>{f.kind==="gsheet"?<svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="15" rx="2" fill={f.color}/><path d="M7 8h7M7 11.5h7M7 15h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg>:<svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill={f.color}/><path d="M14 3v4h4" fill="#1e8e3e" opacity=".6"/><path d="M9 12h6M9 15h6M9 18h4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/></svg>}</i><span style={{minWidth:0,textAlign:"left",flex:1}}><b>{f.name}</b><small>{f.meta}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b5b5ae" strokeWidth="1.8" strokeLinecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              ))}</div>
+            )}
           </div>
         </div>
       </div>
