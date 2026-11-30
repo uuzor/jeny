@@ -165,7 +165,7 @@
   .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; }
   .lumi-sidebar { display: none; }
   .left-panel{display:contents}
-  .left-panel .board,.left-panel .preview{position:fixed;inset:4px;z-index:30;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .left-panel .board,.left-panel .preview{position:fixed;inset:4px;z-index:30;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:0;max-width:calc(100vw - 8px);box-sizing:border-box;overflow:hidden}
   /* drawer hidden by default on small screen — only comes when you click */
   .left-panel .board{transform:translateY(14px) scale(.98);opacity:0;filter:blur(8px);pointer-events:none;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .28s ease,filter .42s ease;transition-delay:0s}
   .left-panel .preview{transform:translateY(14px) scale(.98);opacity:0;filter:blur(8px);pointer-events:none;transition:transform .48s cubic-bezier(.32,.72,0,1),opacity .28s ease,filter .48s ease;transition-delay:0s}
