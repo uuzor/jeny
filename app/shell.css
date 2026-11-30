@@ -76,7 +76,7 @@
 .board-drawer-scrim { display: none; }
 
 /* — 12-col grid on laptop — sidebar hidden until hover near left edge — */
-@media (min-width: 961px) {
+@media (min-width: 691px) {
   .aip.aip-bd .aip-row {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -161,7 +161,7 @@
   .board-close-btn{display:none !important}
 }
 
-@media (max-width: 960px) {
+@media (max-width: 690px) {
   .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; }
   .lumi-sidebar { display: none; }
   .left-panel{display:contents}

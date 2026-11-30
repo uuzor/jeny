@@ -44,7 +44,7 @@ export default function Page() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const m = window.matchMedia("(max-width: 960px)");
+    const m = window.matchMedia("(max-width: 690px)");
     const sync = () => setShowBoard(!m.matches);
     sync();
     m.addEventListener("change", sync);
