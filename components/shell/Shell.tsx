@@ -25,17 +25,17 @@ export function Shell({
       className="aip aip-bd lumi-shell"
       style={
         {
-          "--aip-ink": "#161616",
-          "--aip-text": "#2a2a2a",
-          "--aip-muted": "#8d8d86",
-          "--aip-faint": "#a3a39c",
-          "--aip-line": "#ececea",
-          "--aip-soft": "#f4f4f2",
-          "--aip-card": "#ffffff",
-          "--aip-pill": "#2b2b2b",
+          "--aip-ink": "var(--ink)",
+          "--aip-text": "var(--text)",
+          "--aip-muted": "var(--muted)",
+          "--aip-faint": "var(--faint)",
+          "--aip-line": "var(--line)",
+          "--aip-soft": "var(--soft)",
+          "--aip-card": "var(--card)",
+          "--aip-pill": "var(--pill)",
           "--aip-w": "400px",
           "--aip-h": "100vh",
-          "--aip-bg": "radial-gradient(120% 90% at 85% 100%, #cfe0c2 0%, transparent 60%), radial-gradient(90% 70% at 10% 0%, #f4f6f1 0%, transparent 70%), #e6ebe2",
+          "--aip-bg": "var(--aip-bg)",
           fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
         } as React.CSSProperties
       }

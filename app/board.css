@@ -12,18 +12,18 @@
 .aip .aip-card { background: var(--aip-card); border-radius: 22px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .aip:not(.aip-bd) .aip-card { border: 1px solid var(--aip-line); }
 .aip .aip-app { flex: 1; min-width: 0; }
-.aip .aip-bar { height: 60px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 22px; border-bottom: 1px solid #f0f0ee; }
+.aip .aip-bar { height: 60px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 22px; border-bottom: 1px solid var(--aip-line); background: var(--aip-card); }
 .aip .aip-logo { display: flex; align-items: center; }
-.aip .aip-crumb { color: #9b9b9b; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aip .aip-crumb { color: var(--aip-muted); margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aip .aip-crumb b { color: var(--aip-ink); font-weight: 500; }
 .aip .aip-sp { flex: 1; }
-.aip .aip-saved { color: #9b9b9b; font-size: 13px; margin-right: 8px; display: flex; align-items: center; gap: 6px; }
+.aip .aip-saved { color: var(--aip-muted); font-size: 13px; margin-right: 8px; display: flex; align-items: center; gap: 6px; }
 .aip .aip-saved i { width: 6px; height: 6px; border-radius: 50%; background: #3fae6a; }
-.aip .aip-tg { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #55554f; border: 1px solid var(--aip-line); transition: background .2s, border-color .2s, color .2s; }
-.aip .aip-tg:hover { background: #f6f6f4; }
+.aip .aip-tg { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; color: var(--aip-muted); border: 1px solid var(--aip-line); transition: background .2s, border-color .2s, color .2s; }
+.aip .aip-tg:hover { background: var(--aip-soft); }
 .aip .aip-main { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; }
 .aip .aip-main::-webkit-scrollbar { display: none; }
 .aip .aip-doc { width: 540px; max-width: 100%; margin: 0 auto; padding: 64px 24px 40px; box-sizing: content-box; max-width: calc(100% - 48px); }
-.aip .aip-date { color: #9b9b9b; font-size: 13px; }
-.aip .aip-doc h1 { font-size: 34px; font-weight: 400; letter-spacing: -.8px; margin-top: 10px; line-height: 1.2; }
-.aip .aip-doc p { font-size: 15.5px; line-height: 1.7; color: #3a3a3a; margin-top: 18px; border-radius: 6px; transition: background 1.2s; }
+.aip .aip-date { color: var(--aip-muted); font-size: 13px; }
+.aip .aip-doc h1 { font-size: 34px; font-weight: 400; letter-spacing: -.8px; margin-top: 10px; line-height: 1.2; color: var(--aip-ink); }
+.aip .aip-doc p { font-size: 15.5px; line-height: 1.7; color: var(--aip-text); margin-top: 18px; border-radius: 6px; transition: background 1.2s; }
