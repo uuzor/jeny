@@ -32,55 +32,54 @@ export function BotDetail({
             className="aip-bar"
             style={{
               flex: "none",
+              height: "auto",
+              minHeight: 168,
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "20px 16px 16px",
+              gap: 8,
               borderBottom: "none",
-              boxShadow: "0 1px 0 rgba(0,0,0,.06), 0 4px 12px -8px rgba(0,0,0,.08)",
+              boxShadow: "0 1px 0 rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.12)",
               background: "var(--card)",
               zIndex: 1,
+              position: "relative",
             }}
           >
-            <button className="aip-tg" onClick={onBack} aria-label="Back to bots" style={{ border: "none", boxShadow: "0 1px 3px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06)" }}>
+            <button
+              className="aip-tg"
+              onClick={onBack}
+              aria-label="Back to bots"
+              style={{ position: "absolute", left: 12, top: 12, border: "none", boxShadow: "0 1px 3px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06)" }}
+            >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
-            <span className="aip-crumb">
-              <b>{bot.name}</b> <small style={{ color: "var(--muted)" }}>· @{bot.handle}</small>
+            <span
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 20,
+                background: "var(--soft)",
+                display: "grid",
+                placeItems: "center",
+                overflow: "hidden",
+                boxShadow: "0 4px 16px rgba(0,0,0,.1), 0 1px 3px rgba(0,0,0,.08)",
+              }}
+            >
+              <GrokBotIcon size={72} />
             </span>
-            <span className="aip-sp" />
-            <button className="aip-tg" onClick={onOpenChat} title="Open chat" style={{ border: "none", boxShadow: "0 1px 3px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06)" }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-                <path d="M4.5 12a7.5 7.5 0 1 1 3 6l-3.5 1 1-3.2" />
-                <path d="M12 8.5v3.5l2.2 1.4" />
-              </svg>
-            </button>
+            <b style={{ fontSize: 16, marginTop: 4 }}>{bot.name}</b>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              @{bot.handle} · {bot.runs} runs
+            </div>
+            <div style={{ display: "inline-flex", gap: 6, marginTop: 2 }}>
+              <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "#e6f4ea", color: "#137333", boxShadow: "0 0 0 1px #c8e6c9" }}>Active</span>
+              <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "var(--card)", boxShadow: "0 1px 3px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06)" }}>Playful</span>
+            </div>
           </div>
           <div style={{ flex: 1, overflow: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 16, minHeight: 0 }}>
-            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <span
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 16,
-                  background: "var(--soft)",
-                  display: "grid",
-                  placeItems: "center",
-                  overflow: "hidden",
-                  boxShadow: "0 1px 3px rgba(0,0,0,.08)",
-                }}
-              >
-                <GrokBotIcon size={56} />
-              </span>
-              <div>
-                <b style={{ fontSize: 16 }}>{bot.name}</b>
-                <div style={{ fontSize: 12, color: "var(--muted)" }}>
-                  @{bot.handle} · {bot.runs} runs
-                </div>
-                <div style={{ marginTop: 4, display: "inline-flex", gap: 6 }}>
-                  <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "#e6f4ea", color: "#137333", boxShadow: "0 0 0 1px #c8e6c9" }}>Active</span>
-                  <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "var(--card)", boxShadow: "0 1px 3px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06)" }}>Playful</span>
-                </div>
-              </div>
-            </div>
             <p style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.6 }}>{bot.description}</p>
             <div>
               <h4 style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0.4, color: "var(--muted)", marginBottom: 8 }}>TOOLS · {bot.tools.length}</h4>
