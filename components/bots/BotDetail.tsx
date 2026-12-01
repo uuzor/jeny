@@ -14,8 +14,8 @@ export function BotDetail({
   chat?: React.ReactNode;
 }) {
   return (
-    <section className="aip-card aip-app" aria-label={`Bot ${bot.name}`}>
-      <div className="aip-bar">
+    <section className="aip-card aip-app" aria-label={`Bot ${bot.name}`} style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
+      <div className="aip-bar" style={{ flex: "none" }}>
         <button className="aip-tg" onClick={onBack} aria-label="Back to bots">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
             <path d="M15 18l-6-6 6-6" />
@@ -32,7 +32,7 @@ export function BotDetail({
           </svg>
         </button>
       </div>
-      <div className="aip-main" style={{ display: "flex", gap: 0, minHeight: 0 }}>
+      <div className="aip-main" style={{ display: "flex", gap: 0, minHeight: 0, flex: 1, overflow: "hidden" }}>
         {/* left: identity + tools/automations */}
         <div
           style={{
