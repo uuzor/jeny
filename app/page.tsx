@@ -6,6 +6,9 @@ import "./scoreboard.css";
 import "./shell.css";
 import "./thinking.css";
 import { Board } from "@/components/board/Board";
+import { BotsBoard } from "@/components/bots/BotsBoard";
+import { BotDetail } from "@/components/bots/BotDetail";
+import type { Bot } from "@/components/bots/types";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { Shell } from "@/components/shell/Shell";
 import { Chat } from "@/components/chat/Chat";
@@ -37,7 +40,46 @@ export default function Page() {
   const [title] = useState("Untitled chat");
   const [showBoard, setShowBoard] = useState(true);
   const [previewFile, setPreviewFile] = useState<AiFile | null>(null);
-  const [bots, setBots] = useState<{ id: string; name: string }[]>([{ id: "grok", name: "Grok" }]);
+  const [bots, setBots] = useState<Bot[]>([
+    {
+      id: "grok",
+      name: "Grok",
+      handle: "grok",
+      description: "Playful assistant that handles research, drafts emails and generates images. Loves to be concise and witty.",
+      avatar: "grok",
+      tools: [
+        { id: "t1", name: "Gmail", icon: "✉️", connected: true },
+        { id: "t2", name: "Slack", icon: "#", connected: true },
+        { id: "t3", name: "Google Drive", icon: "▸", connected: false },
+        { id: "t4", name: "Calendar", icon: "📅", connected: true },
+      ],
+      automations: [
+        { id: "a1", name: "Daily summary", trigger: "Every 8am", runs: 42, active: true },
+        { id: "a2", name: "Email triage", trigger: "On new email", runs: 128, active: true },
+        { id: "a3", name: "Research watcher", trigger: "Every Mon", runs: 12, active: false },
+      ],
+      runs: 182,
+    },
+    {
+      id: "research",
+      name: "Researcher",
+      handle: "research",
+      description: "Deep research bot — finds deadlines, papers, and arranges tasks with priority and fit.",
+      avatar: "research",
+      tools: [
+        { id: "t1", name: "Web Search", icon: "🔍", connected: true },
+        { id: "t2", name: "Notion", icon: "N", connected: true },
+        { id: "t3", name: "Calendar", icon: "📅", connected: false },
+      ],
+      automations: [
+        { id: "a1", name: "Hackathon watcher", trigger: "On list added", runs: 8, active: true },
+        { id: "a2", name: "Deadline reminders", trigger: "Daily 9am", runs: 24, active: true },
+      ],
+      runs: 32,
+    },
+  ]);
+  const [leftView, setLeftView] = useState<"board" | "bots" | "botDetail">("board");
+  const [selectedBotId, setSelectedBotId] = useState<string | null>(null);
   const [leftCols, setLeftCols] = useState(7);
   const [layoutMode, setLayoutMode] = useState<"both" | "chatOnly" | "boardOnly">("both");
 
@@ -156,8 +198,12 @@ export default function Page() {
     <>
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
       <Shell
-        boardOpen={previewFile ? true : showBoard}
-        onBoardClose={() => (previewFile ? setPreviewFile(null) : setShowBoard(false))}
+        boardOpen={previewFile ? true : leftView !== "board" ? true : showBoard}
+        onBoardClose={() => {
+          if (previewFile) setPreviewFile(null);
+          else if (leftView !== "board") setLeftView("board");
+          else setShowBoard(false);
+        }}
         toast={toast}
         leftCols={leftCols}
         layoutMode={layoutMode}
@@ -167,19 +213,61 @@ export default function Page() {
           <Sidebar
             onShowBoard={() => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
+              setLeftView("board");
               setShowBoard(true);
             }}
             onToast={showToast}
-            bots={bots}
-            onBotClick={(id) => showToast(`${id} — coming soon`)}
+            bots={bots.map((b) => ({ id: b.id, name: b.name }))}
+            onBotClick={(id) => {
+              setSelectedBotId(id);
+              setLeftView("botDetail");
+              if (layoutMode === "chatOnly") setLayoutMode("both");
+              setShowBoard(true);
+            }}
             onAddBot={() => {
-              const n = bots.length + 1;
-              setBots((p) => [...p, { id: `bot${n}`, name: `Bot ${n}` }]);
-              showToast(`Bot ${n} added`);
+              setLeftView("bots");
+              if (layoutMode === "chatOnly") setLayoutMode("both");
+              setShowBoard(true);
             }}
           />
         }
-        board={<Board open={showBoard} onClose={() => setShowBoard(false)} onPreview={setPreviewFile} onToast={showToast} />}
+        board={
+          leftView === "bots" ? (
+            <BotsBoard
+              bots={bots}
+              onSelect={(id) => {
+                setSelectedBotId(id);
+                setLeftView("botDetail");
+              }}
+              onCreate={() => {
+                const n = bots.length + 1;
+                const nb: Bot = {
+                  id: `bot${n}`,
+                  name: `Bot ${n}`,
+                  handle: `bot${n}`,
+                  description: "New bot — configure tools and automations.",
+                  avatar: `bot${n}`,
+                  tools: [{ id: "t1", name: "Web Search", icon: "🔍", connected: true }],
+                  automations: [],
+                  runs: 0,
+                };
+                setBots((p) => [...p, nb]);
+                setSelectedBotId(nb.id);
+                setLeftView("botDetail");
+              }}
+            />
+          ) : leftView === "botDetail" && selectedBotId ? (
+            (() => {
+              const b = bots.find((x) => x.id === selectedBotId) || bots[0];
+              return <BotDetail bot={b} onBack={() => setLeftView("bots")} onOpenChat={() => {
+                setLeftView("board");
+                showToast(`Chat with ${b.name} — coming soon`);
+              }} />;
+            })()
+          ) : (
+            <Board open={showBoard} onClose={() => setShowBoard(false)} onPreview={setPreviewFile} onToast={showToast} />
+          )
+        }
         preview={previewFile ? <Preview file={previewFile} onClose={() => setPreviewFile(null)} /> : null}
         previewActive={!!previewFile}
         chat={
