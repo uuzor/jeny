@@ -168,11 +168,10 @@
   .bot-chat-embed{ flex:1; min-height:0; min-width:0; display:flex; }
   .bot-chat-embed .chat-wrap{ flex:1 1 0%; min-width:0; max-width:none !important; width:100% !important; display:flex; align-items:stretch; min-height:0; }
   .bot-chat-embed .chat{ flex:1; max-width:none !important; margin:0 !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; height:100% !important; min-height:0; display:flex; flex-direction:column; }
-  .bot-chat-embed .chat .hd{ display:none !important; } /* hide Chat header — BotDetail bar is the header */
   .bot-chat-embed .chat .body{ flex:1 1 0%; min-height:0; overflow:auto; }
   @media (max-width: 900px){
     .aip-card .aip-main{ flex-direction:column !important; }
-    .aip-card .aip-main > div:first-child{ flex:0 0 auto !important; border-right:none !important; border-bottom:1px solid var(--line); }
+    .aip-card .aip-main > div:first-child{ flex:0 0 auto !important; border-right:none !important; box-shadow:0 4px 12px -4px rgba(0,0,0,.08) !important; }
     .bot-chat-embed{ min-height:420px; }
   }
 }
