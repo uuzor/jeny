@@ -51,11 +51,25 @@ export function Shell({
       const rect = rowRef.current.getBoundingClientRect();
       const deltaX = e.clientX - startX.current;
       const deltaCols = (deltaX / rect.width) * 12;
-      let next = Math.round(startCols.current + deltaCols);
+      let next = startCols.current + deltaCols;
+      // slide off below 400px: 400px ~ 3.5 cols at 1280 width, clamp 3-9 already enforces
+      const nextPxLeft = (next / 12) * rect.width;
+      const nextPxRight = rect.width - nextPxLeft - 6;
+      if (nextPxLeft < 400 && onLayoutModeChange) {
+        onLayoutModeChange("chatOnly");
+        setDragging(false);
+        return;
+      }
+      if (nextPxRight < 400 && onLayoutModeChange) {
+        onLayoutModeChange("boardOnly");
+        setDragging(false);
+        return;
+      }
       next = Math.max(3, Math.min(9, next));
-      if (next !== leftCols) onLeftColsChange(next);
+      // smooth: allow fractional
+      if (Math.abs(next - leftCols) > 0.05) onLeftColsChange(next);
     },
-    [dragging, leftCols, onLeftColsChange],
+    [dragging, leftCols, onLeftColsChange, onLayoutModeChange],
   );
 
   const onPointerUp = useCallback(() => setDragging(false), []);
@@ -133,34 +147,7 @@ export function Shell({
           </div>
         )}
         <BoardScrim open={boardOpen} onClose={onBoardClose} />
-        {showChat && <div className="chat-wrap" style={isBoth ? undefined : { gridColumn: "1 / -1" }}>{chat}</div>}
-        {/* layout toggles — desktop only, floating top-right of row */}
-        <div className="layout-toggles" aria-label="Layout">
-          <button
-            className={`lt-btn ${layoutMode === "boardOnly" ? "active" : ""}`}
-            title="Board only"
-            aria-pressed={layoutMode === "boardOnly"}
-            onClick={() => onLayoutModeChange?.(layoutMode === "boardOnly" ? "both" : "boardOnly")}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
-          </button>
-          <button
-            className={`lt-btn ${layoutMode === "both" ? "active" : ""}`}
-            title="Split"
-            aria-pressed={layoutMode === "both"}
-            onClick={() => onLayoutModeChange?.("both")}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
-          </button>
-          <button
-            className={`lt-btn ${layoutMode === "chatOnly" ? "active" : ""}`}
-            title="Chat only"
-            aria-pressed={layoutMode === "chatOnly"}
-            onClick={() => onLayoutModeChange?.(layoutMode === "chatOnly" ? "both" : "chatOnly")}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
-          </button>
-        </div>
+        {showChat && <div className="chat-wrap">{chat}</div>}
       </div>
       <Toast message={toast} />
     </div>
