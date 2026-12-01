@@ -211,6 +211,7 @@ export default function Page() {
         onLayoutModeChange={setLayoutMode}
         sidebar={
           <Sidebar
+            activeView={leftView === "bots" || leftView === "botDetail" ? "bots" : "board"}
             onShowBoard={() => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
               setLeftView("board");
