@@ -1,0 +1,71 @@
+/* Lumi theme — light/dark via [data-theme] — mirrors bento alf-scope dark vars */
+:root {
+  --bg: #f7f7f8;
+  --bg-soft: #f4f4f2;
+  --card: #ffffff;
+  --line: #ececea;
+  --line-strong: #f0f0ee;
+  --ink: #161616;
+  --text: #2a2a2a;
+  --muted: #8d8d86;
+  --faint: #a3a39c;
+  --pill: #2b2b2b;
+  --soft: #f4f4f2;
+  --aip-bg: radial-gradient(120% 90% at 85% 100%, #cfe0c2 0%, transparent 60%), radial-gradient(90% 70% at 10% 0%, #f4f6f1 0%, transparent 70%), #e6ebe2;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 16px 36px -20px rgba(20,30,60,.18);
+  --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.05);
+  --pink: #f9c6e4;
+  --lav: #d9d0ff;
+  --blue: #bfeaf5;
+  --mint: #c8ecc8;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --bg-soft: #141414;
+  --card: #111111;
+  --line: #2a2a2a;
+  --line-strong: #2a2a2a;
+  --ink: #f1f1ef;
+  --text: #e4e4e7;
+  --muted: #9ca3af;
+  --faint: #6b7280;
+  --pill: #e4e4e7;
+  --soft: #1e1e1e;
+  --aip-bg: radial-gradient(120% 90% at 85% 100%, #1a2a1e 0%, transparent 60%), radial-gradient(90% 70% at 10% 0%, #1a1a1a 0%, transparent 70%), #0a0a0a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 36px -20px rgba(0,0,0,.6);
+  --shadow-card: 0 10px 40px -10px rgba(0,0,0,0.4);
+  --pink: #3a2a30;
+  --lav: #2a2540;
+  --blue: #1e2e35;
+  --mint: #1e2e1e;
+}
+
+/* map old --aip-* to new vars for compat */
+.lumi-shell { --aip-bg: var(--aip-bg); --aip-card: var(--card); --aip-line: var(--line); --aip-ink: var(--ink); --aip-text: var(--text); --aip-muted: var(--muted); --aip-faint: var(--faint); --aip-soft: var(--soft); }
+
+/* global overrides for hard-coded light values — use vars */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+
+/* chat area */
+[data-theme="dark"] .ac { background: var(--bg); color: var(--text); }
+[data-theme="dark"] .ac .chat { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); }
+[data-theme="dark"] .ac .hd { border-color: var(--line); }
+[data-theme="dark"] .ac .bubble { background: var(--soft); color: var(--text); }
+[data-theme="dark"] .ac .body { background: var(--card); }
+[data-theme="dark"] .ac .sug { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .ac .comp { background: var(--card); border-color: var(--line); }
+
+/* board / aip */
+[data-theme="dark"] .aip { background: var(--aip-bg); color: var(--ink); }
+[data-theme="dark"] .aip .aip-card { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .aip .aip-bar { border-color: var(--line-strong); background: var(--card); }
+[data-theme="dark"] .aip .aip-main { background: var(--card); }
+
+/* scoreboard pastels already via vars */
+[data-theme="dark"] .sb-board { background: transparent; }
+[data-theme="dark"] .sb-notes, [data-theme="dark"] .notion, [data-theme="dark"] .sb-up { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .sb-pill { filter: brightness(0.85); }
+[data-theme="dark"] .lumi-sidebar { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .toast { background: #f1f1ef; color: #111; }
