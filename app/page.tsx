@@ -38,6 +38,8 @@ export default function Page() {
   const [showBoard, setShowBoard] = useState(true);
   const [previewFile, setPreviewFile] = useState<AiFile | null>(null);
   const [bots, setBots] = useState<{ id: string; name: string }[]>([{ id: "grok", name: "Grok" }]);
+  const [leftCols, setLeftCols] = useState(7);
+  const [layoutMode, setLayoutMode] = useState<"both" | "chatOnly" | "boardOnly">("both");
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -50,6 +52,14 @@ export default function Page() {
     m.addEventListener("change", sync);
     return () => m.removeEventListener("change", sync);
   }, []);
+  useEffect(() => {
+    const c = localStorage.getItem("lumileftcols");
+    const lm = localStorage.getItem("lumilayout") as "both" | "chatOnly" | "boardOnly" | null;
+    if (c) setLeftCols(Math.max(3, Math.min(9, parseInt(c, 10) || 7)));
+    if (lm) setLayoutMode(lm);
+  }, []);
+  useEffect(() => localStorage.setItem("lumileftcols", String(leftCols)), [leftCols]);
+  useEffect(() => localStorage.setItem("lumilayout", layoutMode), [layoutMode]);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
@@ -149,9 +159,16 @@ export default function Page() {
         boardOpen={previewFile ? true : showBoard}
         onBoardClose={() => (previewFile ? setPreviewFile(null) : setShowBoard(false))}
         toast={toast}
+        leftCols={leftCols}
+        layoutMode={layoutMode}
+        onLeftColsChange={setLeftCols}
+        onLayoutModeChange={setLayoutMode}
         sidebar={
           <Sidebar
-            onShowBoard={() => setShowBoard(true)}
+            onShowBoard={() => {
+              if (layoutMode === "chatOnly") setLayoutMode("both");
+              setShowBoard(true);
+            }}
             onToast={showToast}
             bots={bots}
             onBotClick={(id) => showToast(`${id} — coming soon`)}
