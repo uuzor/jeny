@@ -214,6 +214,10 @@
   .shop-pill-account{ display:none !important; }
   .shop-pill-signin-mobile{ display:grid !important; }
   .shop-pill{ gap:1px; }
+  /* small screen: bot profile and chat are separate screens — hide embedded chat in drawer */
+  .bot-detail .bot-chat-embed{ display:none !important; }
+  .bot-detail .aip-main{ flex-direction:column !important; }
+  .bot-detail .aip-main > div:first-child{ flex:1 1 auto !important; }
   .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; padding-bottom: 76px; }
   .lumi-sidebar { display: none; }
   .left-panel{display:contents}

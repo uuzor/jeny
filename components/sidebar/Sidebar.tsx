@@ -62,6 +62,7 @@ function LumiLogo() {
 
 export function Sidebar({
   onShowBoard,
+  onShowChat,
   onToast,
   bots,
   onBotClick,
@@ -69,6 +70,7 @@ export function Sidebar({
   activeView,
 }: {
   onShowBoard: () => void;
+  onShowChat?: () => void;
   onToast: (m: string) => void;
   bots?: { id: string; name: string }[];
   onBotClick?: (id: string) => void;
@@ -77,6 +79,7 @@ export function Sidebar({
 }) {
   const { resolved, toggle } = useTheme();
   const handleChat = () => {
+    if (onShowChat) return onShowChat();
     const el = document.querySelector<HTMLElement>(".chat-wrap");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
     else onToast("Chat — focus");
