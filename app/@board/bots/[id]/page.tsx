@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/app-context";
 import { BotDetail } from "@/components/bots/BotDetail";
 import { Chat } from "@/components/chat/Chat";
-import { SUGGESTIONS } from "@/lib/constants";
+import { INITIAL, SUGGESTIONS } from "@/lib/constants";
 
-export default function InterceptedBotModal() {
+export default function BotDetailSlot() {
   const router = useRouter();
   const [id, setId] = useState<string | null>(null);
   useEffect(() => {
@@ -48,6 +48,7 @@ export default function InterceptedBotModal() {
     setShowTools,
     setWeb,
     setMic,
+    setIsThinking,
     setSugOpen,
     setActiveSug,
     setTrailOpen,
@@ -62,12 +63,11 @@ export default function InterceptedBotModal() {
     toggleTrail,
     handleWidgetClose,
     handleWidgetSend,
-    setIsThinking,
-  } = useAppState() as any;
+  } = useAppState();
 
   const b = (id ? bots.find((x) => x.id === id) : null) || bots[0];
-  if (!b) return null;
-  if (!id) return null;
+  if (!b) return <div style={{ padding: 24 }}>Bot not found</div>;
+  if (!id) return <div style={{ padding: 24, color: "var(--muted)" }}>Loading…</div>;
 
   const botChat = (
     <Chat
@@ -104,7 +104,7 @@ export default function InterceptedBotModal() {
         setShowHist(false);
       }}
       onNewChat={() => {
-        setMessages([]);
+        setMessages(INITIAL.slice(0, 2));
         showToast("New chat started");
       }}
       onClear={() => {
@@ -149,7 +149,7 @@ export default function InterceptedBotModal() {
       }}
       onToggleTools={() => setShowTools((v) => !v)}
       onTool={(t) => {
-        showToast("Done");
+        showToast(t === "Summarise the chat" ? "Summarised the chat" : t === "Translate the last answer" ? "Translation ready" : "Made it shorter");
         setShowTools(false);
       }}
       onToggleMic={() => setMic((v) => !v)}
@@ -160,26 +160,5 @@ export default function InterceptedBotModal() {
     />
   );
 
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 40,
-        display: "grid",
-        placeItems: "center",
-        background: "rgba(22,22,22,.18)",
-        backdropFilter: "blur(2px)",
-        padding: 16,
-      }}
-      onClick={() => router.back()}
-    >
-      <div
-        style={{ width: "min(1100px, 96vw)", height: "min(86vh, 800px)", overflow: "hidden", borderRadius: 18, boxShadow: "0 20px 60px rgba(0,0,0,.18)" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <BotDetail bot={b} onBack={() => router.back()} onOpenChat={() => router.push(`/chat?bot=${b.id}`)} chat={botChat} />
-      </div>
-    </div>
-  );
+  return <BotDetail bot={b} onBack={() => router.push("/bots")} onOpenChat={() => router.push(`/chat?bot=${b.id}`)} chat={botChat} />;
 }
