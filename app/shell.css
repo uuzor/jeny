@@ -165,31 +165,32 @@
   .aip .aip-app{grid-column:auto;min-width:0;width:100%;height:100%;min-height:0}
   .board-close-btn{display:none !important}
 }
-/* shop nav: lg vertical like shop.html lg:flex-col left-0 */
-@media (min-width: 1024px){
+/* shop nav: vertical — part of main screen, not overlay (from 691px) */
+@media (min-width: 691px){
   .shop-nav{
-    left:0; top:0; bottom:0;
+    position:relative;
+    left:auto; right:auto; top:auto; bottom:auto;
     transform:none;
+    flex:0 0 96px;
+    width:96px;
+    min-width:96px;
+    height:100%;
+    align-self:stretch;
     flex-direction:column;
-    align-items:flex-start;
+    align-items:center;
     justify-content:flex-start;
     gap:16px;
-    padding:20px;
+    padding:20px 12px 20px 20px;
     overflow-y:auto;
     overscroll-behavior:contain;
+    z-index:1;
+    pointer-events:auto;
   }
   .shop-logo{ display:flex; flex:0 0 auto; }
   .shop-pill{ flex-direction:column; padding:4px; }
   .shop-pill-btn{ width:56px; height:56px; }
   .shop-pill-account{ margin-top:auto; }
   .shop-pill-signin-mobile{ display:none !important; }
-}
-@media (max-width: 1023px){
-  .shop-logo{ display:none !important; }
-  .shop-pill-account{ display:none !important; }
-  .shop-pill-signin-mobile{ display:grid !important; }
-  .shop-pill{ gap:1px; }
-  .shop-nav{ gap:8px; }
 }
 /* small mobile: pill stretches like shop max-sm */
 @media (max-width: 640px){
@@ -198,7 +199,12 @@
 }
 
 @media (max-width: 690px) {
-  .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; }
+  .shop-nav{ gap:8px; }
+  .shop-logo{ display:none !important; }
+  .shop-pill-account{ display:none !important; }
+  .shop-pill-signin-mobile{ display:grid !important; }
+  .shop-pill{ gap:1px; }
+  .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; padding-bottom: 76px; }
   .lumi-sidebar { display: none; }
   .left-panel{display:contents}
   .left-panel .board,.left-panel .preview{position:fixed;inset:4px;z-index:30;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:0;max-width:calc(100vw - 8px);box-sizing:border-box;overflow:hidden}
