@@ -86,6 +86,8 @@ export default function Page() {
   const bodyRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const botBodyRef = useRef<HTMLDivElement>(null);
+  const botTaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
@@ -105,6 +107,7 @@ export default function Page() {
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    if (botBodyRef.current) botBodyRef.current.scrollTop = botBodyRef.current.scrollHeight;
   }, [messages, isThinking]);
 
   useEffect(() => {
@@ -260,10 +263,69 @@ export default function Page() {
           ) : leftView === "botDetail" && selectedBotId ? (
             (() => {
               const b = bots.find((x) => x.id === selectedBotId) || bots[0];
-              return <BotDetail bot={b} onBack={() => setLeftView("bots")} onOpenChat={() => {
-                setLeftView("board");
-                showToast(`Chat with ${b.name} — coming soon`);
-              }} />;
+              const botChat = (
+                <Chat
+                  title={`Chat with ${b.name}`}
+                  messages={messages}
+                  isThinking={isThinking}
+                  input={input}
+                  files={files}
+                  quote={quote}
+                  memory={memory}
+                  big={false}
+                  closed={false}
+                  sugOpen={sugOpen}
+                  activeSug={activeSug}
+                  trailOpen={trailOpen}
+                  searchOpen={searchOpen}
+                  model={model}
+                  showHist={showHist}
+                  showMore={showMore}
+                  showModel={showModel}
+                  showTools={showTools}
+                  web={web}
+                  mic={mic}
+                  bodyRef={botBodyRef}
+                  taRef={botTaRef}
+                  fileRef={fileRef}
+                  onPreviewFile={setPreviewFile}
+                  onToggleHist={() => setShowHist((v) => !v)}
+                  onToggleMemory={() => setMemory((v) => !v)}
+                  onToggleBig={() => setBig((v) => !v)}
+                  onToggleMore={() => setShowMore((v) => !v)}
+                  onSelectHist={(m) => { showToast(`Switched to ${m}`); setShowHist(false); }}
+                  onNewChat={() => { setMessages(INITIAL.slice(0, 2)); showToast("New chat started"); }}
+                  onClear={() => { setMessages([]); setShowMore(false); showToast("Chat cleared"); }}
+                  onToast={showToast}
+                  onShowBoard={() => setShowBoard((v) => !v)}
+                  onClose={() => setClosed(true)}
+                  onOpen={() => setClosed(false)}
+                  onToggleTrail={toggleTrail}
+                  onToggleSearch={(id) => setSearchOpen((p) => ({ ...p, [id]: !(p[id] ?? true) }))}
+                  onQuote={setQuote}
+                  onBodyClick={() => { setShowHist(false); setShowMore(false); setShowModel(false); setShowTools(false); }}
+                  onSelectSug={(i) => { setInput(SUGGESTIONS[i]); setTimeout(() => botTaRef.current?.focus(), 0); }}
+                  onHoverSug={setActiveSug}
+                  onToggleGrip={() => setSugOpen((v) => !v)}
+                  onClearQuote={() => setQuote(null)}
+                  onRemoveFile={(i) => setFiles((p) => p.filter((_, idx) => idx !== i))}
+                  onInput={onInput}
+                  onKeyDown={handleKeyDown}
+                  onAttach={() => fileRef.current?.click()}
+                  onFilesPicked={onFilesPicked}
+                  onToggleModel={() => setShowModel((v) => !v)}
+                  onSelectModel={(m) => { setModel(m); setShowModel(false); showToast(`Switched to ${m}`); }}
+                  onToggleWeb={() => { setWeb((v) => !v); showToast(web ? "Web search off" : "Web search on"); }}
+                  onToggleTools={() => setShowTools((v) => !v)}
+                  onTool={(t) => { showToast(t === "Summarise the chat" ? "Summarised the chat" : t === "Translate the last answer" ? "Translation ready" : "Made it shorter"); setShowTools(false); }}
+                  onToggleMic={() => setMic((v) => !v)}
+                  onSend={handleSend}
+                  onStop={() => setIsThinking(false)}
+                  onWidgetClose={handleWidgetClose}
+                  onWidgetSend={handleWidgetSend}
+                />
+              );
+              return <BotDetail bot={b} onBack={() => setLeftView("bots")} onOpenChat={() => { setLeftView("board"); showToast(`Chat with ${b.name} — coming soon`); }} chat={botChat} />;
             })()
           ) : (
             <Board open={showBoard} onClose={() => setShowBoard(false)} onPreview={setPreviewFile} onToast={showToast} />
