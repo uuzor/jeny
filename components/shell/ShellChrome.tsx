@@ -20,6 +20,7 @@ export function ShellChrome({
   const { toast, leftCols, setLeftCols, layoutMode, setLayoutMode, previewFile, setPreviewFile, bots, showToast } = useAppState();
   const [showBoard, setShowBoard] = useState(true);
   const [pathname, setPathname] = useState("/");
+  const [isMobileChrome, setIsMobileChrome] = useState(false);
   const router = useRouter();
   useEffect(() => {
     setPathname(window.location.pathname);
@@ -49,7 +50,10 @@ export function ShellChrome({
 
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
-    const sync = () => setShowBoard(!m.matches);
+    const sync = () => {
+      setShowBoard(!m.matches);
+      setIsMobileChrome(m.matches);
+    };
     sync();
     m.addEventListener("change", sync);
     return () => m.removeEventListener("change", sync);
@@ -58,13 +62,16 @@ export function ShellChrome({
   // derive boardOpen from preview or pathname or showBoard
   const isBotsRoute = pathname?.startsWith("/bots");
   const isChatRoute = pathname?.startsWith("/chat");
+  const isBotDetail = /^\/bots\/[^/]+/.test(pathname || "");
   const boardOpen = !!previewFile || isBotsRoute || (!isChatRoute && showBoard);
   // on mobile, /chat should be chat-only (board drawer closed)
   const activeView = isBotsRoute ? "bots" : isChatRoute ? "chat" : "board";
+  // desktop bot detail shows side-by-side in board, so hide parallel chat to avoid duplicate
+  const chatNode = isBotDetail && !isMobileChrome ? null : chat;
 
   const handleBoardClose = () => {
     if (previewFile) setPreviewFile(null);
-    else if (isBotsRoute || isChatRoute) router.push("/");
+    else if (isBotsRoute || isChatRoute) router.push("/app");
     else setShowBoard(false);
   };
 
@@ -84,12 +91,12 @@ export function ShellChrome({
             activeView={activeView as any}
             onShowBoard={() => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
-              router.push("/");
+              router.push("/app");
               setShowBoard(true);
             }}
             onShowChat={() => {
               if (window.innerWidth <= 690) {
-                router.push("/chat");
+                router.push("/app/chat");
                 setShowBoard(false);
               } else {
                 const el = document.querySelector<HTMLElement>(".chat-wrap");
@@ -100,12 +107,12 @@ export function ShellChrome({
             bots={bots.map((b) => ({ id: b.id, name: b.name }))}
             onBotClick={(id) => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
-              router.push(`/bots/${id}`);
+              router.push(`/app/bots/${id}`);
               setShowBoard(true);
             }}
             onAddBot={() => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
-              router.push("/bots");
+              router.push("/app/bots");
               setShowBoard(true);
             }}
           />
@@ -113,7 +120,7 @@ export function ShellChrome({
         board={board}
         preview={previewFile ? <Preview file={previewFile} onClose={() => setPreviewFile(null)} /> : null}
         previewActive={!!previewFile}
-        chat={chat}
+        chat={chatNode}
       />
       {modal}
       {children}

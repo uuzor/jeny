@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GrokBotIcon } from "@/components/sidebar/Sidebar.sub";
 import type { Bot } from "./types";
 
@@ -8,13 +8,15 @@ export function BotDetail({
   onBack,
   onOpenChat,
   chat,
+  initialTab,
 }: {
   bot: Bot;
   onBack: () => void;
   onOpenChat: () => void;
   chat?: React.ReactNode;
+  initialTab?: "profile" | "chat";
 }) {
-  const [mobileTab, setMobileTab] = useState<"profile" | "chat">("profile");
+  const [mobileTab, setMobileTab] = useState<"profile" | "chat">(initialTab || "profile");
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");

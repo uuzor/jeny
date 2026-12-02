@@ -114,7 +114,7 @@ export default function BotDetailSlot() {
         showToast("Chat cleared");
       }}
       onToast={showToast}
-      onShowBoard={() => router.push("/")}
+      onShowBoard={() => router.push("/app")}
       onClose={() => {}}
       onOpen={() => {}}
       onToggleTrail={toggleTrail}
@@ -161,5 +161,5 @@ export default function BotDetailSlot() {
     />
   );
 
-  return <BotDetail bot={b} onBack={() => router.push("/bots")} onOpenChat={() => router.push(`/chat?bot=${b.id}`)} chat={botChat} />;
+  return <BotDetail bot={b} onBack={() => router.push("/app/bots")} onOpenChat={() => router.push(`/app/bots/${b.id}/profile`)} chat={botChat} initialTab="chat" />;
 }

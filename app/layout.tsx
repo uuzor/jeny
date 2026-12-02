@@ -2,15 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
-import "./chat.css";
-import "./board.css";
-import "./scoreboard.css";
-import "./shell.css";
-import "./thinking.css";
-import { Suspense } from "react";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { AppProvider } from "@/lib/app-context";
-import { ShellChrome } from "@/components/shell/ShellChrome";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,12 +19,7 @@ export const metadata: Metadata = {
   description: "One continuous chat + Scoreboard",
 };
 
-export default function RootLayout({
-  children,
-  board,
-  chat,
-  modal,
-}: LayoutProps<"/"> & { board: React.ReactNode; chat: React.ReactNode; modal: React.ReactNode }) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
@@ -43,15 +30,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>
-          <AppProvider>
-            <Suspense fallback={null}>
-              <ShellChrome board={board} chat={chat} modal={modal}>
-                {children}
-              </ShellChrome>
-            </Suspense>
-          </AppProvider>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

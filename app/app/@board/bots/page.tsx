@@ -10,7 +10,7 @@ export default function BotsSlot() {
   return (
     <BotsBoard
       bots={bots}
-      onSelect={(id) => router.push(`/bots/${id}`)}
+      onSelect={(id) => router.push(`/app/bots/${id}`)}
       onCreate={() => {
         const n = bots.length + 1;
         const nb: Bot = {
@@ -24,7 +24,7 @@ export default function BotsSlot() {
           runs: 0,
         };
         setBots((p) => [...p, nb]);
-        router.push(`/bots/${nb.id}`);
+        router.push(`/app/bots/${nb.id}`);
         showToast(`Created ${nb.name}`);
       }}
     />

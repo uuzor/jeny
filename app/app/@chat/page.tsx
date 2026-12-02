@@ -128,8 +128,8 @@ function ChatSlotInner() {
         onToast={showToast}
         onShowBoard={() => {
           // back to profile on mobile, board on desktop
-          if (window.innerWidth <= 690) router.push(`/bots/${bot.id}`);
-          else router.push("/");
+          if (window.innerWidth <= 690) router.push(`/app/bots/${bot.id}`);
+          else router.push("/app");
         }}
         onClose={() => setClosed(true)}
         onOpen={() => setClosed(false)}
