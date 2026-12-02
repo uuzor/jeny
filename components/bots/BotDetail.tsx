@@ -1,7 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { GrokBotIcon } from "@/components/sidebar/Sidebar.sub";
 import type { Bot } from "./types";
+
+function BotPathnameSync({ onChange }: { onChange: (p: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onChange(pathname || "");
+  }, [pathname, onChange]);
+  return null;
+}
 
 export function BotDetail({
   bot,
@@ -23,29 +32,7 @@ export function BotDetail({
     const sync = () => setIsMobile(m.matches);
     sync();
     m.addEventListener("change", sync);
-    setPathname(window.location.pathname);
-    const onPop = () => setPathname(window.location.pathname);
-    window.addEventListener("popstate", onPop);
-    const origPush = window.history.pushState;
-    const origReplace = window.history.replaceState;
-    // @ts-ignore
-    window.history.pushState = function (...args) {
-      // @ts-ignore
-      origPush.apply(this, args);
-      setPathname(window.location.pathname);
-    };
-    // @ts-ignore
-    window.history.replaceState = function (...args) {
-      // @ts-ignore
-      origReplace.apply(this, args);
-      setPathname(window.location.pathname);
-    };
-    return () => {
-      m.removeEventListener("change", sync);
-      window.removeEventListener("popstate", onPop);
-      window.history.pushState = origPush;
-      window.history.replaceState = origReplace;
-    };
+    return () => m.removeEventListener("change", sync);
   }, []);
   // URL-driven tab: /app/bots/[id]/profile → profile, /app/bots/[id] → chat
   const urlIsProfile = pathname?.endsWith("/profile");
@@ -98,6 +85,9 @@ export function BotDetail({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
+      <Suspense fallback={null}>
+        <BotPathnameSync onChange={setPathname} />
+      </Suspense>
       <div className="aip-main bot-detail-main" style={{ display: "flex", gap: 0, minHeight: 0, flex: 1, overflow: "hidden" }}>
         {/* drag handle for mobile dismiss */}
         {isMobile && (

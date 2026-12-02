@@ -1,10 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAppState } from "@/lib/app-context";
 import { Shell } from "./Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { Preview } from "@/components/preview/Preview";
+
+function PathnameSync({ onChange }: { onChange: (p: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onChange(pathname || "/");
+  }, [pathname, onChange]);
+  return null;
+}
 
 export function ShellChrome({
   board,
@@ -22,31 +30,6 @@ export function ShellChrome({
   const [pathname, setPathname] = useState("/");
   const [isMobileChrome, setIsMobileChrome] = useState(false);
   const router = useRouter();
-  useEffect(() => {
-    setPathname(window.location.pathname);
-    const onPop = () => setPathname(window.location.pathname);
-    window.addEventListener("popstate", onPop);
-    // patch pushState/replaceState to catch router.push
-    const origPush = window.history.pushState;
-    const origReplace = window.history.replaceState;
-    // @ts-ignore
-    window.history.pushState = function (...args) {
-      // @ts-ignore
-      origPush.apply(this, args);
-      setPathname(window.location.pathname);
-    };
-    // @ts-ignore
-    window.history.replaceState = function (...args) {
-      // @ts-ignore
-      origReplace.apply(this, args);
-      setPathname(window.location.pathname);
-    };
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      window.history.pushState = origPush;
-      window.history.replaceState = origReplace;
-    };
-  }, []);
 
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
@@ -100,6 +83,9 @@ export function ShellChrome({
 
   return (
     <>
+      <Suspense fallback={null}>
+        <PathnameSync onChange={setPathname} />
+      </Suspense>
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
       <Shell
         boardOpen={boardOpen}
