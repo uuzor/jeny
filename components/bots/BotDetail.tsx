@@ -16,23 +16,58 @@ export function BotDetail({
   chat?: React.ReactNode;
   initialTab?: "profile" | "chat";
 }) {
-  const [mobileTab, setMobileTab] = useState<"profile" | "chat">(initialTab || "profile");
   const [isMobile, setIsMobile] = useState(false);
+  const [pathname, setPathname] = useState("");
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
     const sync = () => setIsMobile(m.matches);
     sync();
     m.addEventListener("change", sync);
-    return () => m.removeEventListener("change", sync);
+    setPathname(window.location.pathname);
+    const onPop = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPop);
+    const origPush = window.history.pushState;
+    const origReplace = window.history.replaceState;
+    // @ts-ignore
+    window.history.pushState = function (...args) {
+      // @ts-ignore
+      origPush.apply(this, args);
+      setPathname(window.location.pathname);
+    };
+    // @ts-ignore
+    window.history.replaceState = function (...args) {
+      // @ts-ignore
+      origReplace.apply(this, args);
+      setPathname(window.location.pathname);
+    };
+    return () => {
+      m.removeEventListener("change", sync);
+      window.removeEventListener("popstate", onPop);
+      window.history.pushState = origPush;
+      window.history.replaceState = origReplace;
+    };
   }, []);
-  // smooth tab switch: when opening chat via button on mobile, switch tab instead of navigating
+  // URL-driven tab: /app/bots/[id]/profile → profile, /app/bots/[id] → chat
+  const urlIsProfile = pathname?.endsWith("/profile");
+  const mobileTab = isMobile ? (urlIsProfile ? "profile" : "chat") : initialTab || "profile";
   const handleOpenChat = () => {
-    if (isMobile) setMobileTab((c) => (c === "chat" ? "profile" : "chat"));
-    else onOpenChat();
+    // pointer focus → URL
+    onOpenChat();
   };
   const handleBack = () => {
-    if (isMobile && mobileTab === "chat") setMobileTab("profile");
-    else onBack();
+    onBack();
+  };
+  const handleTabProfile = () => {
+    if (!urlIsProfile) {
+      window.history.pushState(null, "", `/app/bots/${bot.id}/profile`);
+      setPathname(`/app/bots/${bot.id}/profile`);
+    }
+  };
+  const handleTabChat = () => {
+    if (urlIsProfile) {
+      window.history.pushState(null, "", `/app/bots/${bot.id}`);
+      setPathname(`/app/bots/${bot.id}`);
+    }
   };
   // touch gesture for mobile: swipe horizontal to switch tabs, swipe down to dismiss
   const startRef = { current: { x: 0, y: 0 } } as any;
@@ -49,8 +84,8 @@ export function BotDetail({
     const dx = t.clientX - sx;
     const dy = t.clientY - sy;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-      if (dx < 0 && mobileTab === "profile") setMobileTab("chat");
-      else if (dx > 0 && mobileTab === "chat") setMobileTab("profile");
+      if (dx < 0 && mobileTab === "profile") handleTabChat();
+      else if (dx > 0 && mobileTab === "chat") handleTabProfile();
     } else if (dy > 80 && Math.abs(dy) > Math.abs(dx)) {
       handleBack();
     }
@@ -143,10 +178,10 @@ export function BotDetail({
               <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "#e6f4ea", color: "#137333", boxShadow: "0 0 0 1px #c8e6c9" }}>Active</span>
               <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "var(--card)", boxShadow: "0 1px 3px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06)" }}>Playful</span>
             </div>
-            {/* mobile back/forth pills — visible only on ≤690 */}
+            {/* mobile back/forth pills — visible only on ≤690, URL-driven */}
             <div className="bot-mobile-tabs" style={{ marginTop: 12, gap: 6, padding: 3, borderRadius: 999, background: "var(--soft)", boxShadow: "0 1px 3px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04)" }}>
               <button
-                onClick={() => setMobileTab("profile")}
+                onClick={handleTabProfile}
                 style={{
                   flex: 1,
                   height: 28,
@@ -162,7 +197,7 @@ export function BotDetail({
                 Profile
               </button>
               <button
-                onClick={() => setMobileTab("chat")}
+                onClick={handleTabChat}
                 style={{
                   flex: 1,
                   height: 28,

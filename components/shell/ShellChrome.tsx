@@ -59,12 +59,14 @@ export function ShellChrome({
     return () => m.removeEventListener("change", sync);
   }, []);
 
-  // derive boardOpen from preview or pathname or showBoard
-  const isBotsRoute = pathname?.startsWith("/bots");
-  const isChatRoute = pathname?.startsWith("/chat");
-  const isBotDetail = /^\/bots\/[^/]+/.test(pathname || "");
+  // derive focus from URL — single source for responsive priority
+  const isBotsRoute = pathname?.startsWith("/app/bots");
+  const isChatRoute = pathname?.startsWith("/app/chat");
+  const isBotDetail = /^\/app\/bots\/[^/]+/.test(pathname || "");
+  const isBotProfile = pathname?.includes("/profile");
+  // focus: bot-profile > bot-chat > bots > chat > board
+  const focusedPanel = isBotDetail ? (isBotProfile ? "bot-profile" : "bot-chat") : isBotsRoute ? "bots" : isChatRoute ? "chat" : "board";
   const boardOpen = !!previewFile || isBotsRoute || (!isChatRoute && showBoard);
-  // on mobile, /chat should be chat-only (board drawer closed)
   const activeView = isBotsRoute ? "bots" : isChatRoute ? "chat" : "board";
   // desktop bot detail shows side-by-side in board, so hide parallel chat to avoid duplicate
   const chatNode = isBotDetail && !isMobileChrome ? null : chat;
@@ -74,6 +76,27 @@ export function ShellChrome({
     else if (isBotsRoute || isChatRoute) router.push("/app");
     else setShowBoard(false);
   };
+
+  // responsive priority: when shrinking, non-focused panel goes out first
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      if (w <= 900 && w > 690) {
+        // tablet: keep both but ensure focused has more cols
+        if (focusedPanel === "chat" && leftCols > 4) setLeftCols(3);
+        if (focusedPanel !== "chat" && leftCols < 8) setLeftCols(7);
+      }
+      if (w <= 690) {
+        // phone drawer: focused determines open
+        if (focusedPanel === "chat" || focusedPanel === "bot-chat") setShowBoard(false);
+        else if (focusedPanel === "bot-profile" || focusedPanel === "bots" || focusedPanel === "board") setShowBoard(true);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    // also sync on pathname change
+    onResize();
+    return () => window.removeEventListener("resize", onResize);
+  }, [focusedPanel, leftCols, setLeftCols]);
 
   return (
     <>
@@ -85,7 +108,26 @@ export function ShellChrome({
         leftCols={leftCols}
         layoutMode={layoutMode}
         onLeftColsChange={setLeftCols}
-        onLayoutModeChange={setLayoutMode}
+        onLayoutModeChange={(m) => {
+          setLayoutMode(m);
+          // pointer focus → URL
+          if (m === "chatOnly") {
+            // focus chat
+            if (isBotDetail) {
+              const id = pathname.split("/")[3];
+              if (id) router.push(`/app/bots/${id}`);
+              else router.push("/app/chat");
+            } else router.push("/app/chat");
+          } else if (m === "boardOnly") {
+            if (isBotDetail) {
+              const id = pathname.split("/")[3];
+              if (id) router.push(`/app/bots/${id}/profile`);
+              else router.push("/app/bots");
+            } else router.push("/app");
+          } else {
+            // both — stay on current URL, just resize
+          }
+        }}
         sidebar={
           <Sidebar
             activeView={activeView as any}
