@@ -202,6 +202,11 @@
   .shop-pill-account{ margin-top:auto; }
   .shop-pill-signin-mobile{ display:none !important; }
 }
+.bot-mobile-tabs{ display:none !important; }
+@media (max-width: 690px){
+  .bot-mobile-tabs{ display:flex !important; }
+}
+
 /* small mobile: pill stretches like shop max-sm */
 @media (max-width: 640px){
   .shop-nav{ left:0; right:0; transform:none; justify-content:center; padding:0 12px 0; }
@@ -214,10 +219,12 @@
   .shop-pill-account{ display:none !important; }
   .shop-pill-signin-mobile{ display:grid !important; }
   .shop-pill{ gap:1px; }
-  /* small screen: bot profile and chat are separate screens — hide embedded chat in drawer */
-  .bot-detail .bot-chat-embed{ display:none !important; }
-  .bot-detail .aip-main{ flex-direction:column !important; }
-  .bot-detail .aip-main > div:first-child{ flex:1 1 auto !important; }
+  /* small screen: bot profile and chat are separate tabs — smooth slide */
+  .bot-detail .aip-main{ flex-direction:row !important; width:200% !important; transition:transform .35s cubic-bezier(.32,.72,0,1); will-change:transform; }
+  .bot-detail.mobile-tab-profile .aip-main{ transform:translateX(0); }
+  .bot-detail.mobile-tab-chat .aip-main{ transform:translateX(-50%); }
+  .bot-detail .aip-main > div:first-child{ flex:0 0 50% !important; max-width:50% !important; min-width:0; overflow:auto; }
+  .bot-detail .bot-chat-embed{ display:flex !important; flex:0 0 50% !important; max-width:50% !important; min-width:0; }
   .aip.aip-bd .aip-row { --aip-pad: 4px; gap: 4px; display: flex; padding-bottom: 76px; }
   .lumi-sidebar { display: none; }
   .left-panel{display:contents}

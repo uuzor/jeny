@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { GrokBotIcon } from "@/components/sidebar/Sidebar.sub";
 import type { Bot } from "./types";
 
@@ -13,9 +14,27 @@ export function BotDetail({
   onOpenChat: () => void;
   chat?: React.ReactNode;
 }) {
+  const [mobileTab, setMobileTab] = useState<"profile" | "chat">("profile");
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 690px)");
+    const sync = () => setIsMobile(m.matches);
+    sync();
+    m.addEventListener("change", sync);
+    return () => m.removeEventListener("change", sync);
+  }, []);
+  // smooth tab switch: when opening chat via button on mobile, switch tab instead of navigating
+  const handleOpenChat = () => {
+    if (isMobile) setMobileTab((c) => (c === "chat" ? "profile" : "chat"));
+    else onOpenChat();
+  };
+  const handleBack = () => {
+    if (isMobile && mobileTab === "chat") setMobileTab("profile");
+    else onBack();
+  };
   return (
-    <section className="aip-card aip-app bot-detail" aria-label={`Bot ${bot.name}`} style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "hidden" }}>
-      <div className="aip-main" style={{ display: "flex", gap: 0, minHeight: 0, flex: 1, overflow: "hidden" }}>
+    <section className={`aip-card aip-app bot-detail ${isMobile ? `mobile-tab-${mobileTab}` : ""}`} aria-label={`Bot ${bot.name}`} style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "hidden" }}>
+      <div className="aip-main bot-detail-main" style={{ display: "flex", gap: 0, minHeight: 0, flex: 1, overflow: "hidden" }}>
         {/* left: identity + tools — header limited to 320px, not full width */}
         <div
           style={{
@@ -48,7 +67,7 @@ export function BotDetail({
           >
             <button
               className="aip-tg"
-              onClick={onBack}
+              onClick={handleBack}
               aria-label="Back to bots"
               style={{ position: "absolute", left: 12, top: 12, border: "none", boxShadow: "0 1px 3px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06)" }}
             >
@@ -77,6 +96,41 @@ export function BotDetail({
             <div style={{ display: "inline-flex", gap: 6, marginTop: 2 }}>
               <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "#e6f4ea", color: "#137333", boxShadow: "0 0 0 1px #c8e6c9" }}>Active</span>
               <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 999, background: "var(--card)", boxShadow: "0 1px 3px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06)" }}>Playful</span>
+            </div>
+            {/* mobile back/forth pills — visible only on ≤690 */}
+            <div className="bot-mobile-tabs" style={{ marginTop: 12, gap: 6, padding: 3, borderRadius: 999, background: "var(--soft)", boxShadow: "0 1px 3px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04)" }}>
+              <button
+                onClick={() => setMobileTab("profile")}
+                style={{
+                  flex: 1,
+                  height: 28,
+                  borderRadius: 999,
+                  background: mobileTab === "profile" ? "var(--card)" : "transparent",
+                  color: mobileTab === "profile" ? "var(--ink)" : "var(--muted)",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  boxShadow: mobileTab === "profile" ? "0 1px 3px rgba(0,0,0,.08)" : "none",
+                  transition: "background .2s, color .2s, box-shadow .2s",
+                }}
+              >
+                Profile
+              </button>
+              <button
+                onClick={() => setMobileTab("chat")}
+                style={{
+                  flex: 1,
+                  height: 28,
+                  borderRadius: 999,
+                  background: mobileTab === "chat" ? "var(--card)" : "transparent",
+                  color: mobileTab === "chat" ? "var(--ink)" : "var(--muted)",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  boxShadow: mobileTab === "chat" ? "0 1px 3px rgba(0,0,0,.08)" : "none",
+                  transition: "background .2s, color .2s, box-shadow .2s",
+                }}
+              >
+                Chat
+              </button>
             </div>
           </div>
           <div style={{ flex: 1, overflow: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 16, minHeight: 0 }}>
@@ -142,10 +196,10 @@ export function BotDetail({
               </div>
             </div>
             <button
-              onClick={onOpenChat}
+              onClick={handleOpenChat}
               style={{ marginTop: "auto", height: 36, borderRadius: 10, background: "var(--ink)", color: "var(--card)", fontWeight: 600, boxShadow: "0 4px 12px rgba(0,0,0,.12)" }}
             >
-              Open chat with {bot.name}
+              {isMobile ? (mobileTab === "chat" ? "Back to profile" : "Open chat") : `Open chat with ${bot.name}`}
             </button>
           </div>
         </div>
