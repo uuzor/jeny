@@ -1,10 +1,10 @@
 "use client";
 import { GrokBotIcon } from "./Sidebar.sub";
 
-// Shop icons — exact filled from shop.html, matched style
+// Shop icons — exact filled from shop.html, matched style — scaled to app (20px)
 function IconHomeFilled() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 24, height: 24 }}>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 20, height: 20 }}>
       <path
         d="M12.4919 1.79131C12.1691 1.70937 11.8309 1.70937 11.508 1.79131C11.1337 1.88631 10.813 2.11797 10.5574 2.30261L10.4865 2.35369L1.91784 8.48811C1.46877 8.8096 1.36536 9.43427 1.68685 9.88333C2.00834 10.3324 2.633 10.4358 3.08207 10.1143L3.99997 9.45718L3.99997 15.2413C3.99995 16.0463 3.99994 16.7106 4.04416 17.2518C4.09009 17.8139 4.18865 18.3306 4.43594 18.816C4.81944 19.5686 5.43136 20.1805 6.18401 20.564C6.66934 20.8113 7.18604 20.9099 7.74814 20.9558C8.28933 21 8.95368 21 9.75864 21H14.2413C15.0463 21 15.7106 21 16.2518 20.9558C16.8139 20.9099 17.3306 20.8113 17.8159 20.564C18.5686 20.1805 19.1805 19.5686 19.564 18.816C19.8113 18.3306 19.9098 17.8139 19.9558 17.2518C20 16.7106 20 16.0463 20 15.2413V9.45718L20.9179 10.1143C21.3669 10.4358 21.9916 10.3324 22.3131 9.88333C22.6346 9.43427 22.5312 8.8096 22.0821 8.48811L13.5135 2.35369L13.4425 2.30261C13.187 2.11797 12.8663 1.88631 12.4919 1.79131Z"
         fill="currentColor"
@@ -14,7 +14,7 @@ function IconHomeFilled() {
 }
 function IconLocation() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 24, height: 24 }}>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 20, height: 20 }}>
       <path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" fill="currentColor" />
     </svg>
   );
@@ -94,8 +94,8 @@ export function Sidebar({
           title="Bots"
           onClick={() => (onAddBot ? onAddBot() : onToast("Bots — coming soon"))}
         >
-          <span style={{ width: 24, height: 24, display: "grid", placeItems: "center" }}>
-            <GrokBotIcon size={24} />
+          <span style={{ width: 20, height: 20, display: "grid", placeItems: "center" }}>
+            <GrokBotIcon size={20} />
           </span>
         </button>
         <button className="shop-pill-btn" aria-label="Explore" title="Explore" onClick={() => onToast("Explore — coming soon")}>

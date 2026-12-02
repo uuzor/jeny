@@ -57,7 +57,7 @@
   box-shadow:0 8px 24px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08), inset 0 0 0 1px rgba(0,0,0,.06);
 }
 .shop-pill-btn{
-  width:48px; height:48px;
+  width:42px; height:42px;
   border-radius:9999px;
   display:grid; place-items:center;
   color:#6B7280;
@@ -66,8 +66,8 @@
 }
 .shop-pill-btn:hover{ background:rgba(0,0,0,.06); color:#111827; }
 .shop-pill-btn:active{ transform:scale(.96); }
-.shop-pill-btn.active{ background:#111827; color:#fff; box-shadow:0 1px 6px rgba(0,0,0,.16); }
-.shop-pill-btn.active:hover{ background:#111827; color:#fff; }
+.shop-pill-btn.active{ background:var(--soft); color:var(--ink); box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.06), inset 0 0 0 1px rgba(59,143,246,.08); }
+.shop-pill-btn.active:hover{ background:var(--soft); color:var(--ink); }
 .shop-logo{ display:none; }
 .shop-logo-link{
   display:grid; place-items:center;
@@ -91,7 +91,7 @@
 [data-theme="dark"] .shop-pill{ background:rgba(28,28,30,0.82); box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08); }
 [data-theme="dark"] .shop-pill-btn{ color:#9CA3AF; }
 [data-theme="dark"] .shop-pill-btn:hover{ background:rgba(255,255,255,.08); color:#F3F4F6; }
-[data-theme="dark"] .shop-pill-btn.active{ background:#fff; color:#111; }
+[data-theme="dark"] .shop-pill-btn.active{ background:var(--soft); color:var(--ink); box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 1px 3px rgba(0,0,0,.3), inset 0 0 0 1px rgba(59,143,246,.12); }
 
 /* — popup alert / toast (was missing — restore from Chat.html) — */
 .lumi-shell .toast,
@@ -203,7 +203,7 @@
   }
   .shop-logo{ display:flex; flex:0 0 auto; }
   .shop-pill{ flex-direction:column; padding:4px; }
-  .shop-pill-btn{ width:56px; height:56px; }
+  .shop-pill-btn{ width:44px; height:44px; }
   .shop-pill-account{ margin-top:auto; }
   .shop-pill-signin-mobile{ display:none !important; }
 }
