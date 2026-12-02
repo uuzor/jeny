@@ -1,4 +1,12 @@
+"use client";
+import { useEffect, useState } from "react";
+
 export function BoardBar({ onClose }: { onClose: () => void }) {
+  const [greet, setGreet] = useState("Hello");
+  useEffect(() => {
+    const h = new Date().getHours();
+    setGreet(h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
+  }, []);
   return (
     <div className="aip-bar">
       <span className="aip-logo">
@@ -8,16 +16,20 @@ export function BoardBar({ onClose }: { onClose: () => void }) {
         </svg>
       </span>
       <span className="aip-crumb">
-        Board / <b>Scoreboard</b>
+        {greet}, <b>Jennifer</b> <span style={{ fontWeight: 400, color: "var(--muted)" }}>— here’s your day</span>
       </span>
       <span className="aip-sp" />
-      <span className="aip-saved">
-        <i />
-        Saved
-      </span>
-      <button type="button" className="aip-tg board-close-btn" aria-label="Close board" title="Close board" onClick={onClose} style={{ marginLeft: 6 }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 6l12 12M18 6 6 18" />
+      <button
+        type="button"
+        className="aip-tg"
+        aria-label="Back to chat"
+        title="Back to chat"
+        onClick={onClose}
+        style={{ border: "none", boxShadow: "0 1px 3px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06)" }}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 12a7.5 7.5 0 1 1 3 6l-3.5 1 1-3.2" />
+          <path d="M12 8.5v3.5l2.2 1.4" />
         </svg>
       </button>
     </div>
