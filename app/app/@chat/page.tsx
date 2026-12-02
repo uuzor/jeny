@@ -1,8 +1,7 @@
 // @ts-nocheck
 "use client";
 import { Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useAppState } from "@/lib/app-context";
 import { Chat } from "@/components/chat/Chat";
 import { BotChat } from "@/components/bots/BotChat";
@@ -11,17 +10,13 @@ import { INITIAL, SUGGESTIONS } from "@/lib/constants";
 function ChatSlotInner() {
   const search = useSearchParams();
   const router = useRouter();
-  const [pathBotId, setPathBotId] = useState<string | null>(null);
-  useEffect(() => {
-    const parts = window.location.pathname.split("/").filter(Boolean);
-    if (parts[0] === "bots" && parts[1]) setPathBotId(parts[1]);
-    const onPop = () => {
-      const p = window.location.pathname.split("/").filter(Boolean);
-      setPathBotId(p[0] === "bots" && p[1] ? p[1] : null);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  const pathname = usePathname();
+  const getBotId = () => {
+    const parts = (pathname || "").split("/").filter(Boolean);
+    const idx = parts.indexOf("bots");
+    return idx !== -1 && parts[idx + 1] && parts[idx + 1] !== "profile" ? parts[idx + 1] : null;
+  };
+  const pathBotId = getBotId();
   const botId = search.get("bot") || pathBotId;
   const {
     messages,

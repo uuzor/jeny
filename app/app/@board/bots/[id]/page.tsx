@@ -12,8 +12,9 @@ export default function BotDetailSlot() {
   const [id, setId] = useState<string | null>(null);
   useEffect(() => {
     const parts = window.location.pathname.split("/").filter(Boolean);
-    const last = parts[parts.length - 1];
-    if (last && last !== "bots") setId(last);
+    const botIdx = parts.indexOf("bots");
+    const maybeId = botIdx !== -1 ? parts[botIdx + 1] : null;
+    if (maybeId && maybeId !== "profile") setId(maybeId);
   }, []);
   const {
     bots,
