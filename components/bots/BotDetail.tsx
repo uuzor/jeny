@@ -32,9 +32,53 @@ export function BotDetail({
     if (isMobile && mobileTab === "chat") setMobileTab("profile");
     else onBack();
   };
+  // touch gesture for mobile: swipe horizontal to switch tabs, swipe down to dismiss
+  const startRef = { current: { x: 0, y: 0 } } as any;
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (!isMobile) return;
+    const t = e.touches[0];
+    startRef.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!isMobile) return;
+    const sx = startRef.current.x;
+    const sy = startRef.current.y;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx;
+    const dy = t.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0 && mobileTab === "profile") setMobileTab("chat");
+      else if (dx > 0 && mobileTab === "chat") setMobileTab("profile");
+    } else if (dy > 80 && Math.abs(dy) > Math.abs(dx)) {
+      handleBack();
+    }
+  };
   return (
-    <section className={`aip-card aip-app bot-detail ${isMobile ? `mobile-tab-${mobileTab}` : ""}`} aria-label={`Bot ${bot.name}`} style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "hidden" }}>
+    <section
+      className={`aip-card aip-app bot-detail ${isMobile ? `mobile-tab-${mobileTab}` : ""}`}
+      aria-label={`Bot ${bot.name}`}
+      style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, overflow: "hidden" }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <div className="aip-main bot-detail-main" style={{ display: "flex", gap: 0, minHeight: 0, flex: 1, overflow: "hidden" }}>
+        {/* drag handle for mobile dismiss */}
+        {isMobile && (
+          <div
+            style={{
+              position: "absolute",
+              top: 6,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 36,
+              height: 4,
+              borderRadius: 2,
+              background: "var(--line)",
+              opacity: 0.6,
+              zIndex: 2,
+            }}
+          />
+        )}
         {/* left: identity + tools — header limited to 320px, not full width */}
         <div
           style={{
@@ -203,7 +247,7 @@ export function BotDetail({
             </button>
           </div>
         </div>
-        {/* right: same Chat as main — exported here, its own header visible */}
+        {/* right: same BotChat — tailored copy of Chat */}
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", background: "var(--soft)" }}>
           {chat ? (
             <div style={{ flex: 1, minHeight: 0, display: "flex" }} className="bot-chat-embed">

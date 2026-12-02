@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/app-context";
 import { BotDetail } from "@/components/bots/BotDetail";
-import { Chat } from "@/components/chat/Chat";
+import { BotChat } from "@/components/bots/BotChat";
 import { INITIAL, SUGGESTIONS } from "@/lib/constants";
 
 export default function BotDetailSlot() {
@@ -70,7 +70,8 @@ export default function BotDetailSlot() {
   if (!id) return <div style={{ padding: 24, color: "var(--muted)" }}>Loading…</div>;
 
   const botChat = (
-    <Chat
+    <BotChat
+      bot={b}
       title={`Chat with ${b.name}`}
       messages={messages}
       isThinking={isThinking}
