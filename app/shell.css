@@ -112,7 +112,7 @@
     position: relative;
     --left-cols: 7;
   }
-  .left-panel{flex:0 0 calc(var(--left-cols,7) / 12 * 100% - 2px);position:relative;overflow:hidden;min-height:0;height:100%;align-self:stretch;display:grid;min-width:0;isolation:isolate}
+  .left-panel{flex:0 0 calc(var(--left-cols,7) / 12 * 100% - 2px);position:relative;overflow:hidden;min-height:0;height:100%;align-self:stretch;display:grid;min-width:320px;max-width:560px;isolation:isolate}
   .left-panel>*{grid-area:1/1;height:100%;min-height:0;will-change:transform,opacity,filter}
   .drag-handle{flex:0 0 6px;align-self:stretch;display:flex;align-items:center;justify-content:center;cursor:col-resize;position:relative;z-index:4;border-radius:6px;transition:background .15s}
   .drag-handle span{width:2px;height:28px;border-radius:2px;background:var(--line);transition:background .15s, height .15s}
@@ -120,9 +120,9 @@
   .aip-row.dragging{cursor:col-resize}
   .aip-row.layout-chatOnly .left-panel, .aip-row.layout-chatOnly .drag-handle{display:none !important}
   .aip-row.layout-boardOnly .chat-wrap, .aip-row.layout-boardOnly .drag-handle{display:none !important}
-  .aip-row.layout-chatOnly .chat-wrap{flex:1 1 100% !important; max-width:none}
-  .aip-row.layout-boardOnly .left-panel{flex:1 1 100% !important}
-  .chat-wrap{flex:1 1 0%;min-width:0;max-width:none;display:flex;justify-content:center;align-items:stretch}
+  .aip-row.layout-chatOnly .chat-wrap{flex:1 1 100% !important; max-width:none; min-width:0 !important;}
+  .aip-row.layout-boardOnly .left-panel{flex:1 1 100% !important; max-width:none !important;}
+  .chat-wrap{flex:0 1 600px;min-width:600px;max-width:760px;display:flex;justify-content:center;align-items:stretch}
   /* board: shrinks + slides left + blurs out */
   .left-panel .board{
     transform:translateX(0) scale(1);
@@ -178,6 +178,18 @@
     .aip-card .aip-main{ flex-direction:column !important; }
     .aip-card .aip-main > div:first-child{ flex:0 0 auto !important; border-right:none !important; box-shadow:0 4px 12px -4px rgba(0,0,0,.08) !important; }
     .bot-chat-embed{ min-height:420px; }
+  }
+  /* tablet: keep chat 600, board shrinks */
+  @media (max-width: 1099px) and (min-width: 720px){
+    .left-panel{ flex:1 1 320px !important; min-width:320px; max-width:440px; }
+    .chat-wrap{ flex:0 1 520px !important; min-width:520px; max-width:600px; }
+  }
+  /* center threshold <720 — chat only, board to drawer */
+  @media (max-width: 719px){
+    .left-panel, .drag-handle{ display:none !important; }
+    .chat-wrap{ flex:1 1 100% !important; min-width:0 !important; max-width:none !important; min-height:0; }
+    .aip-row.layout-boardOnly .left-panel{ display:flex !important; flex:1 1 100% !important; max-width:none !important; min-width:0 !important; }
+    .aip-row.layout-boardOnly .chat-wrap{ display:none !important; }
   }
 }
 /* shop nav: vertical — part of main screen, not overlay (from 691px) */

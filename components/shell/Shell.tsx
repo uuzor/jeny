@@ -52,20 +52,28 @@ export function Shell({
       const deltaX = e.clientX - startX.current;
       const deltaCols = (deltaX / rect.width) * 12;
       let next = startCols.current + deltaCols;
-      // slide off below 400px: 400px ~ 3.5 cols at 1280 width, clamp 3-9 already enforces
+      // chat is main — keep 600 min, board 320 min, pointer focus → URL via layoutMode
+      const navW = 96;
+      const handleW = 6;
+      const chatMin = 600;
+      const boardMin = 320;
+      const maxLeftPx = rect.width - navW - handleW - chatMin - 8;
+      const maxLeftCols = Math.max(3, (maxLeftPx / rect.width) * 12);
+      const minLeftCols = Math.max(3, (boardMin / rect.width) * 12);
       const nextPxLeft = (next / 12) * rect.width;
-      const nextPxRight = rect.width - nextPxLeft - 6;
-      if (nextPxLeft < 400 && onLayoutModeChange) {
+      const nextPxRight = rect.width - nextPxLeft - handleW - navW;
+      // clamp to keep chat ≥600
+      next = Math.max(minLeftCols, Math.min(maxLeftCols, next));
+      if (nextPxLeft < 340 && onLayoutModeChange) {
         onLayoutModeChange("chatOnly");
         setDragging(false);
         return;
       }
-      if (nextPxRight < 400 && onLayoutModeChange) {
+      if (nextPxRight < 600 && onLayoutModeChange) {
         onLayoutModeChange("boardOnly");
         setDragging(false);
         return;
       }
-      next = Math.max(3, Math.min(9, next));
       // smooth: allow fractional
       if (Math.abs(next - leftCols) > 0.05) onLeftColsChange(next);
     },
