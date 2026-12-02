@@ -33,10 +33,7 @@ export function ShellChrome({
 
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
-    const sync = () => {
-      setShowBoard(!m.matches);
-      setIsMobileChrome(m.matches);
-    };
+    const sync = () => setIsMobileChrome(m.matches);
     sync();
     m.addEventListener("change", sync);
     return () => m.removeEventListener("change", sync);
@@ -59,6 +56,16 @@ export function ShellChrome({
     else if (isBotsRoute || isChatRoute) router.push("/app");
     else setShowBoard(false);
   };
+
+  // bot detail should be the only thing on large screen — make it full width
+  useEffect(() => {
+    if (isBotDetail && !isMobileChrome) {
+      if (layoutMode !== "boardOnly") setLayoutMode("boardOnly");
+    } else if (!isBotDetail && layoutMode === "boardOnly" && !isMobileChrome) {
+      // leaving bot detail on desktop should restore both
+      setLayoutMode("both");
+    }
+  }, [isBotDetail, isMobileChrome, layoutMode, setLayoutMode]);
 
   // responsive priority: when shrinking, non-focused panel goes out first
   useEffect(() => {

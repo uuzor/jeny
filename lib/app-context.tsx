@@ -54,6 +54,8 @@ type AppState = {
   setLeftCols: (n: number) => void;
   layoutMode: "both" | "chatOnly" | "boardOnly";
   setLayoutMode: (m: "both" | "chatOnly" | "boardOnly") => void;
+  showBoard: boolean;
+  setShowBoard: React.Dispatch<React.SetStateAction<boolean>>;
   showToast: (m: string) => void;
   handleSend: () => void;
   handleKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -140,6 +142,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [leftCols, setLeftCols] = useState(7);
   const [layoutMode, setLayoutMode] = useState<"both" | "chatOnly" | "boardOnly">("both");
+  const [showBoard, setShowBoard] = useState(true);
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -155,6 +158,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
   useEffect(() => localStorage.setItem("lumileftcols", String(leftCols)), [leftCols]);
   useEffect(() => localStorage.setItem("lumilayout", layoutMode), [layoutMode]);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 690px)");
+    const sync = () => setShowBoard(!m.matches);
+    sync();
+    m.addEventListener("change", sync);
+    return () => m.removeEventListener("change", sync);
+  }, []);
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     if (botBodyRef.current) botBodyRef.current.scrollTop = botBodyRef.current.scrollHeight;
@@ -248,7 +258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        messages, setMessages, input, setInput, files, setFiles, quote, setQuote, memory, setMemory, big, setBig, closed, setClosed, sugOpen, setSugOpen, activeSug, setActiveSug, trailOpen, setTrailOpen, searchOpen, setSearchOpen, model, setModel, showHist, setShowHist, showMore, setShowMore, showModel, setShowModel, showTools, setShowTools, web, setWeb, mic, setMic, toast, setToast, isThinking, setIsThinking, title, previewFile, setPreviewFile, bots, setBots, leftCols, setLeftCols, layoutMode, setLayoutMode, showToast, handleSend, handleKeyDown, onFilesPicked, onInput, toggleTrail, handleWidgetClose, handleWidgetSend, bodyRef, taRef, fileRef, botBodyRef, botTaRef,
+        messages, setMessages, input, setInput, files, setFiles, quote, setQuote, memory, setMemory, big, setBig, closed, setClosed, sugOpen, setSugOpen, activeSug, setActiveSug, trailOpen, setTrailOpen, searchOpen, setSearchOpen, model, setModel, showHist, setShowHist, showMore, setShowMore, showModel, setShowModel, showTools, setShowTools, web, setWeb, mic, setMic, toast, setToast, isThinking, setIsThinking, title, previewFile, setPreviewFile, bots, setBots, leftCols, setLeftCols, layoutMode, setLayoutMode, showBoard, setShowBoard, showToast, handleSend, handleKeyDown, onFilesPicked, onInput, toggleTrail, handleWidgetClose, handleWidgetSend, bodyRef, taRef, fileRef, botBodyRef, botTaRef,
       }}
     >
       {children}
