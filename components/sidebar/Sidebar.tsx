@@ -1,53 +1,29 @@
 "use client";
-import { useTheme } from "@/components/theme/ThemeProvider";
+import { GrokBotIcon } from "./Sidebar.sub";
 
-// Lumi icons — line style, own brand (not shop)
-function IconBoard() {
+// Shop icons — exact filled from shop.html, matched style
+function IconHomeFilled() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <path d="M9 3v18M3 9h18" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 24, height: 24 }}>
+      <path
+        d="M12.4919 1.79131C12.1691 1.70937 11.8309 1.70937 11.508 1.79131C11.1337 1.88631 10.813 2.11797 10.5574 2.30261L10.4865 2.35369L1.91784 8.48811C1.46877 8.8096 1.36536 9.43427 1.68685 9.88333C2.00834 10.3324 2.633 10.4358 3.08207 10.1143L3.99997 9.45718L3.99997 15.2413C3.99995 16.0463 3.99994 16.7106 4.04416 17.2518C4.09009 17.8139 4.18865 18.3306 4.43594 18.816C4.81944 19.5686 5.43136 20.1805 6.18401 20.564C6.66934 20.8113 7.18604 20.9099 7.74814 20.9558C8.28933 21 8.95368 21 9.75864 21H14.2413C15.0463 21 15.7106 21 16.2518 20.9558C16.8139 20.9099 17.3306 20.8113 17.8159 20.564C18.5686 20.1805 19.1805 19.5686 19.564 18.816C19.8113 18.3306 19.9098 17.8139 19.9558 17.2518C20 16.7106 20 16.0463 20 15.2413V9.45718L20.9179 10.1143C21.3669 10.4358 21.9916 10.3324 22.3131 9.88333C22.6346 9.43427 22.5312 8.8096 22.0821 8.48811L13.5135 2.35369L13.4425 2.30261C13.187 2.11797 12.8663 1.88631 12.4919 1.79131Z"
+        fill="currentColor"
+      />
     </svg>
   );
 }
-function IconChat() {
+function IconLocation() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4.5 12a7.5 7.5 0 1 1 3 6l-3.5 1 1-3.2" />
-      <path d="M12 8.5v3.5l2.2 1.4" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: 24, height: 24 }}>
+      <path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" fill="currentColor" />
     </svg>
   );
 }
-function IconTasks() {
+function IconSettings() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 5h10M9 12h10M9 19h10M5 5l.5.5L7 7M5 12l.5.5L7 13M5 19l.5.5L7 20" />
-    </svg>
-  );
-}
-function IconCalendar() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="16" rx="2.5" />
-      <path d="M8 2v4M16 2v4M3 10h18" />
-    </svg>
-  );
-}
-function IconBot() {
-  // small bot head — aligned with Grok squircle but minimal line version
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="8" width="16" height="10" rx="3" />
-      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-      <circle cx="9" cy="13" r="1" fill="currentColor" stroke="none" />
-      <circle cx="15" cy="13" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-function IconHeart() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 20l-5.2-5.1A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 5.2 7.9L12 20z" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 15.5V16M12 8v.5M15.5 12H16M8 12h.5M14.8 14.8l.4.4M9.2 9.2l-.4-.4M14.8 9.2l.4-.4M9.2 14.8l-.4.4" />
     </svg>
   );
 }
@@ -77,7 +53,6 @@ export function Sidebar({
   onAddBot?: () => void;
   activeView?: "board" | "bots" | "chat";
 }) {
-  const { resolved, toggle } = useTheme();
   const handleChat = () => {
     if (onShowChat) return onShowChat();
     const el = document.querySelector<HTMLElement>(".chat-wrap");
@@ -102,25 +77,16 @@ export function Sidebar({
         </a>
       </div>
 
-      {/* Primary pill — Lumi own icons */}
+      {/* Primary pill — Home + Bots (shop bot icons) + Explore (location) — restyled to shop.html */}
       <nav className="shop-pill shop-pill-primary" aria-label="Main">
         <button
           className={`shop-pill-btn ${activeView === "board" || !activeView ? "active" : ""}`}
-          aria-label="Board"
-          title="Board"
+          aria-label="Home"
+          title="Home"
           aria-current={activeView === "board" || !activeView ? "page" : undefined}
           onClick={onShowBoard}
         >
-          <IconBoard />
-        </button>
-        <button className={`shop-pill-btn ${activeView === "chat" ? "active" : ""}`} aria-label="Chat" title="Chat" onClick={handleChat}>
-          <IconChat />
-        </button>
-        <button className="shop-pill-btn" aria-label="Tasks" title="Tasks" onClick={() => onToast("Tasks — coming soon")}>
-          <IconTasks />
-        </button>
-        <button className="shop-pill-btn" aria-label="Calendar" title="Calendar" onClick={() => onToast("Calendar — coming soon")}>
-          <IconCalendar />
+          <IconHomeFilled />
         </button>
         <button
           className={`shop-pill-btn ${activeView === "bots" ? "active" : ""}`}
@@ -128,7 +94,12 @@ export function Sidebar({
           title="Bots"
           onClick={() => (onAddBot ? onAddBot() : onToast("Bots — coming soon"))}
         >
-          <IconBot />
+          <span style={{ width: 24, height: 24, display: "grid", placeItems: "center" }}>
+            <GrokBotIcon size={24} />
+          </span>
+        </button>
+        <button className="shop-pill-btn" aria-label="Explore" title="Explore" onClick={() => onToast("Explore — coming soon")}>
+          <IconLocation />
         </button>
         {/* Mobile-only Sign in */}
         <button className="shop-pill-btn shop-pill-signin-mobile" aria-label="Sign in" onClick={() => onToast("Sign in — coming soon")}>
@@ -136,22 +107,10 @@ export function Sidebar({
         </button>
       </nav>
 
-      {/* Account pill — Heart + Theme + Sign in */}
+      {/* Below — Settings */}
       <nav className="shop-pill shop-pill-account" aria-label="Account">
-        <button className="shop-pill-btn" aria-label="Favorites" title="Favorites" onClick={() => onToast("Saved — coming soon")}>
-          <IconHeart />
-        </button>
-        <button className="shop-pill-btn" aria-label={resolved === "dark" ? "Light" : "Dark"} title={resolved === "dark" ? "Light" : "Dark"} onClick={toggle}>
-          {resolved === "dark" ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="5" />
-              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          )}
+        <button className="shop-pill-btn" aria-label="Settings" title="Settings" onClick={() => onToast("Settings — coming soon")}>
+          <IconSettings />
         </button>
         <button className="shop-pill-btn shop-signin-btn" aria-label="Sign in" title="Sign in" onClick={() => onToast("Sign in — coming soon")}>
           <span className="shop-avatar">A</span>

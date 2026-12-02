@@ -158,7 +158,7 @@ export function BotDetail({
                 boxShadow: "0 4px 16px rgba(0,0,0,.1), 0 1px 3px rgba(0,0,0,.08)",
               }}
             >
-              <GrokBotIcon size={72} />
+              <GrokBotIcon size={72} fg={bot.id === "grok" ? "#54B9A6" : bot.id === "research" ? "#885CF5" : "#EB4699"} />
             </span>
             <b style={{ fontSize: 16, marginTop: 4 }}>{bot.name}</b>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>

@@ -17,10 +17,13 @@ export function BotsBoard({ bots, onSelect, onCreate }: { bots: Bot[]; onSelect:
       </div>
       <div className="aip-main" style={{padding:14, gap:12, display:"flex", flexDirection:"column", overflow:"auto", flex:1, minHeight:0}}>
         <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(240px, 1fr))", gap:12}}>
-          {bots.map((b) => (
+          {bots.map((b, idx) => {
+            const botColors = ["#54B9A6", "#885CF5", "#EB4699", "#3C82F6", "#5BC67A", "#ED712E"];
+            const fg = (b as any).color || botColors[idx % botColors.length];
+            return (
             <button key={b.id} onClick={() => onSelect(b.id)} className="bot-card" style={{textAlign:"left", background:"var(--card)", border:"none", boxShadow:"0 1px 3px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.12)", borderRadius:16, padding:14, display:"flex", flexDirection:"column", gap:10}}>
               <div style={{display:"flex", gap:10, alignItems:"center"}}>
-                <span style={{width:40, height:40, borderRadius:12, background:"var(--soft)", display:"grid", placeItems:"center", overflow:"hidden", boxShadow:"0 1px 3px rgba(0,0,0,.08)"}}><GrokBotIcon size={40} /></span>
+                <span style={{width:40, height:40, borderRadius:12, background:"var(--soft)", display:"grid", placeItems:"center", overflow:"hidden", boxShadow:"0 1px 3px rgba(0,0,0,.08)"}}><GrokBotIcon size={40} fg={fg} /></span>
                 <div style={{minWidth:0}}>
                   <b style={{display:"block", fontSize:14, lineHeight:1.2}}>{b.name}</b>
                   <small style={{color:"var(--muted)", fontSize:12}}>@{b.handle} · {b.runs} runs</small>
@@ -39,7 +42,8 @@ export function BotsBoard({ bots, onSelect, onCreate }: { bots: Bot[]; onSelect:
                 <span style={{fontSize:11, color:"var(--ink)", fontWeight:500}}>Open →</span>
               </div>
             </button>
-          ))}
+          );
+          })}
           <button onClick={onCreate} style={{border:"none", boxShadow:"0 1px 3px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.06) inset, 0 0 0 1px rgba(0,0,0,.04)", borderRadius:16, padding:14, display:"grid", placeItems:"center", gap:8, minHeight:160, background:"var(--soft)"}}>
             <span style={{width:36, height:36, borderRadius:10, background:"var(--card)", display:"grid", placeItems:"center", boxShadow:"0 1px 3px rgba(0,0,0,.08)"}}>+</span>
             <b style={{fontSize:13}}>Create bot</b>
