@@ -3,13 +3,18 @@ import path from "path";
 import Link from "next/link";
 
 export default function LandingPage() {
-  const htmlPath = path.join(process.cwd(), "landing-extract2.html");
-  let html = "";
-  try {
-    html = fs.readFileSync(htmlPath, "utf8");
-  } catch {
-    html = '<div style="padding:48px;text-align:center">Landing not found</div>';
-  }
+  const base = process.cwd();
+  const read = (p: string) => {
+    try {
+      return fs.readFileSync(path.join(base, /*turbopackIgnore: true*/ p), "utf8");
+    } catch {
+      return "";
+    }
+  };
+  const landing = read("landing-extract2.html");
+  const question = read("question-extract.html");
+  const footer = read("footer-extract.html");
+  const html = landing + question + footer;
   return (
     <>
       <div className="fixed top-4 right-4 z-50 flex gap-2">

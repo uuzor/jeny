@@ -1,0 +1,47 @@
+<div id="root" class="cue-full"><div class="ffz ffz-backdrop" style="--ffz-font: Inter, ui-sans-serif, system-ui, sans-serif; --ffz-page: #ffffff; --ffz-ink: #111113; --ffz-text: #3a3a40; --ffz-mute: #8b8b93; --ffz-line: rgba(17,17,19,0.08); --ffz-word: #111113;"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap"><style>/* kit-shield: undo Tailwind preflight inside the component (Kit) */
+:where(.ffz) { line-height: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.ffz) :where(*), :where(.ffz) :where(*)::before, :where(.ffz) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; }
+:where(.ffz) :where(a) { color: revert; text-decoration: revert; }
+:where(.ffz) :where(button) { font: revert; letter-spacing: revert; color: revert; background-color: revert; appearance: revert; }
+
+.ffz { width: 100%; min-width: 0; box-sizing: border-box; font-family: var(--ffz-font); color: var(--ffz-ink); background: var(--ffz-page); -webkit-font-smoothing: antialiased; }
+.ffz *, .ffz *::before, .ffz *::after { box-sizing: border-box; }
+:where(.ffz) p, :where(.ffz) ul { margin: 0; padding: 0; list-style: none; }
+.ffz-demo { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--ffz-mute); font-size: 15px; }
+.ffz-demo span { font-size: 20px; animation: ffz-nudge 1.6s ease-in-out infinite; }
+@keyframes ffz-nudge { 50% { transform: translateY(6px); } }
+
+.ffz-foot { position: relative; overflow: hidden; padding: 72px clamp(20px, 5vw, 64px) 0; border-top: 1px solid var(--ffz-line); }
+.ffz-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 48px; }
+.ffz-name { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+.ffz-tag { margin-top: 8px; max-width: 26ch; font-size: 15px; line-height: 1.5; color: var(--ffz-text); }
+.ffz-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ffz-ct { font-size: 13px; color: var(--ffz-mute); margin-bottom: 14px; }
+.ffz-col li + li { margin-top: 10px; }
+:where(.ffz) .ffz-col a, :where(.ffz) .ffz-legal a { color: var(--ffz-ink); text-decoration: none; font-size: 15px; position: relative; z-index: 3; transition: color .2s ease; }
+.ffz-col a:hover, .ffz-legal a:hover { color: var(--ffz-mute); }
+.ffz-bottom { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--ffz-line); font-size: 13px; color: var(--ffz-mute); }
+.ffz-legal { display: inline-flex; flex-wrap: wrap; gap: 20px; }
+:where(.ffz) .ffz-legal a { font-size: 13px; color: var(--ffz-mute); }
+:where(.ffz) .ffz-legal button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--ffz-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ffz-line); }
+.ffz-legal button:hover { text-decoration-color: currentColor; }
+.ffz-word { position: relative; z-index: 1; margin-top: clamp(48px, 7vw, 110px); font-size: 22vw; font-weight: 400; letter-spacing: -0.065em; line-height: .82; color: var(--ffz-word); white-space: nowrap; width: max-content; left: 50%; padding: 0 .065em .05em 0; transform: translateX(-50%); user-select: none; }
+.ffz-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+.ffz-stage.is-ready { opacity: 1; }
+/* where they fall in from: a progressive Gaussian blur that clears downwards, so they arrive soft and come into focus */
+.ffz-haze { position: absolute; left: 0; right: 0; top: 0; height: var(--ffz-haze, 150px); z-index: 2; pointer-events: none; }
+.ffz-haze i { position: absolute; inset: 0; }
+.ffz-haze i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(#000 0%, #000 55%, transparent 100%); mask-image: linear-gradient(#000 0%, #000 55%, transparent 100%); }
+.ffz-haze i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(#000 0%, #000 30%, transparent 70%); mask-image: linear-gradient(#000 0%, #000 30%, transparent 70%); }
+.ffz-haze i:nth-child(3) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 0%, transparent 45%); mask-image: linear-gradient(#000 0%, transparent 45%); }
+.ffz-haze::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--ffz-page), transparent 38%); }
+.ffz-foot.is-over { cursor: grab; }
+.ffz-foot.is-grab, .ffz-foot.is-grab * { cursor: grabbing !important; user-select: none; }
+.ffz-ch { display: inline-block; transform-origin: 50% 0%; will-change: transform; }
+:where(.ffz) .ffz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+@media (max-width: 760px) {
+  .ffz-top { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ffz-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style><div class="ffz-demo"><p>Scroll down</p><span aria-hidden="true">↓</span></div><footer class="ffz-foot"><div class="ffz-top"><div class="ffz-brand"><p class="ffz-name">Softfield</p><p class="ffz-tag">Small things that feel nice to touch.</p></div><nav class="ffz-cols" aria-label="Footer"><div class="ffz-col"><p class="ffz-ct">Product</p><ul><li><a href="#">Overview</a></li><li><a href="#">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div><div class="ffz-col"><p class="ffz-ct">Company</p><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li><li><a href="#">Contact</a></li></ul></div><div class="ffz-col"><p class="ffz-ct">Follow</p><ul><li><a href="#">X</a></li><li><a href="#">Instagram</a></li><li><a href="#">Dribbble</a></li><li><a href="#">GitHub</a></li></ul></div></nav></div><div class="ffz-bottom"><span>© 2026 Softfield</span><span class="ffz-legal"><span><a href="#">Privacy</a></span><span><a href="#">Terms</a></span><button type="button">Drop them again</button></span></div><div class="ffz-word" aria-label="Softfield" style="font-size: 344.721px;"><span class="ffz-ch" aria-hidden="true" style="transform: translate(-0.097em, 0.1385em) rotate(-9deg);">S</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(-0.0727em, 0.0779em) rotate(-6.75deg);">o</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(-0.0485em, 0.0346em) rotate(-4.5deg);">f</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(-0.0242em, 0.0087em) rotate(-2.25deg);">t</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(0em, 0em) rotate(0deg);">f</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(0.0242em, 0.0087em) rotate(2.25deg);">i</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(0.0485em, 0.0346em) rotate(4.5deg);">e</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(0.0727em, 0.0779em) rotate(6.75deg);">l</span><span class="ffz-ch" aria-hidden="true" style="transform: translate(0.097em, 0.1385em) rotate(9deg);">d</span></div><div class="ffz-stage is-ready" aria-hidden="true" style="top: 319px;"><canvas data-engine="three.js r187" width="1512" height="459" class="ffz-canvas" style="display: block;"></canvas></div><div class="ffz-haze" aria-hidden="true" style="top: 319px; height: 79px;"><i></i><i></i><i></i></div></footer></div></div>

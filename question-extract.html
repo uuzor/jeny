@@ -1,0 +1,100 @@
+<div id="root" class="cue-full"><div class="fqg fqg-backdrop" style="--fqg-page: #ebecef; --fqg-card: #ffffff; --fqg-ink: #15142b; --fqg-text: #5d5c70; --fqg-mute: #8b8a9b; --fqg-row: #f7f7f9; --fqg-row-open: #f7f7f9; --fqg-line: rgba(21,20,43,.08); --fqg-accent: #2f54ff; --fqg-accent-top: #5b78ff; --fqg-accent-text: #ffffff; --fqg-dot: #2f54ff; --fqg-mark: #e2e8ff; --fqg-font: Inter, ui-sans-serif, system-ui, sans-serif;"><style>/* kit-shield: undo Tailwind preflight inside the component (Kit) */
+:where(.fqg) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.fqg) :where(*), :where(.fqg) :where(*)::before, :where(.fqg) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.fqg) :where(h1, h2, h3) { font-size: revert; font-weight: revert; }
+:where(.fqg) :where(a) { color: revert; text-decoration: revert; }
+:where(.fqg) :where(svg) { display: revert; vertical-align: revert; }
+:where(.fqg) :where(button, input, textarea) { font: revert; letter-spacing: revert; color: revert; border-radius: revert; background-color: revert; opacity: revert; appearance: revert; }
+
+.fqg { box-sizing: border-box; font-family: var(--fqg-font); color: var(--fqg-ink); -webkit-font-smoothing: antialiased; }
+.fqg *, .fqg *::before, .fqg *::after { box-sizing: border-box; }
+:where(.fqg) p, :where(.fqg) h2, :where(.fqg) h3 { margin: 0; }
+:where(.fqg) button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fqg.fqg-backdrop { min-height: 100vh; display: grid; place-items: center; padding: 64px 24px; background: var(--fqg-page); }
+.fqg mark { background: var(--fqg-mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.fqg-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the card: white, 28 corners, left text column and the questions on the right */
+.fqg-card { width: min(1040px, 100%); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding: 56px 48px 56px 56px; border-radius: 28px; background: var(--fqg-card); }
+.fqg-side, .fqg-main, .fqg-head, .fqg-help { min-width: 0; }
+.fqg-side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: 4px; }
+.fqg-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--fqg-font); color: var(--fqg-ink); }
+.fqg-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fqg-dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fqg-dot) 16%, transparent); }
+.fqg-title { margin-top: 16px; font: 400 clamp(32px, 3.4vw, 44px)/1.12 var(--fqg-font); letter-spacing: -0.03em; color: var(--fqg-ink); max-width: 11em; text-wrap: balance; }
+
+.fqg-help-title { font: 600 18px/1.3 var(--fqg-font); color: var(--fqg-ink); letter-spacing: -0.01em; }
+.fqg-help-text { margin-top: 8px; font: 400 14px/1.55 var(--fqg-font); color: var(--fqg-text); max-width: 24em; }
+/* the blue button: a top-lit blue fill with a fine inner edge and a light rim on top, no drop shadow */
+.fqg-cta { margin-top: 20px; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 12px; text-decoration: none;
+  font: 500 15px/1 var(--fqg-font); color: var(--fqg-accent-text); background: linear-gradient(180deg, var(--fqg-accent-top) 0%, var(--fqg-accent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(10,20,90,.18), inset 0 -2px 0 rgba(10,20,90,.12);
+  transition: filter .2s cubic-bezier(.16,1,.3,1), transform .12s cubic-bezier(.16,1,.3,1); }
+@media (hover: hover) { .fqg-cta:hover { filter: brightness(1.06) saturate(1.05); } }
+.fqg-cta:active { transform: scale(.97); filter: brightness(.96); }
+.fqg-cta:focus-visible, .fqg-ghost:focus-visible { outline: 2px solid var(--fqg-accent); outline-offset: 3px; }
+.fqg-cta:disabled { opacity: .7; cursor: default; }
+.fqg-ghost { height: 44px; padding: 0 16px !important; border-radius: 12px; font: 500 15px/1 var(--fqg-font); color: var(--fqg-text); transition: background-color .15s; }
+@media (hover: hover) { .fqg-ghost:hover { background: var(--fqg-row); color: var(--fqg-ink); } }
+.fqg-form { display: grid; gap: 12px; animation: fqg-in .35s cubic-bezier(.16,1,.3,1); }
+.fqg-form label { display: grid; gap: 6px; font: 500 13px/1 var(--fqg-font); color: var(--fqg-mute); }
+.fqg-form textarea, .fqg-form input { width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: var(--fqg-row); font: 400 15px/1.45 var(--fqg-font); color: var(--fqg-ink); resize: vertical; outline: none; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .15s; }
+.fqg-form textarea:focus, .fqg-form input:focus { box-shadow: inset 0 0 0 1.5px var(--fqg-accent); }
+.fqg-form-actions { display: flex; align-items: center; gap: 8px; }
+.fqg-form-actions .fqg-cta { margin-top: 0; }
+.fqg-err { font: 400 13px/1.4 var(--fqg-font); color: #c0262d; }
+.fqg-sent { animation: fqg-in .35s cubic-bezier(.16,1,.3,1); }
+.fqg-sent p { font: 400 15px/1.5 var(--fqg-font); color: var(--fqg-text); }
+.fqg-sent .fqg-ghost { margin-top: 12px; margin-left: -16px; }
+@keyframes fqg-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* optional tools */
+.fqg-tools { display: grid; gap: 12px; margin-bottom: 12px; min-width: 0; }
+.fqg-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 12px; background: var(--fqg-row); color: var(--fqg-mute); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .15s; }
+.fqg-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--fqg-accent); }
+.fqg-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 400 15px/1 var(--fqg-font); color: var(--fqg-ink); }
+.fqg-filters { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.fqg-filters::-webkit-scrollbar { display: none; }
+.fqg-filter { flex: none; height: 34px; padding: 0 12px !important; border-radius: 999px; font: 500 14px/1 var(--fqg-font); color: var(--fqg-mute); transition: background-color .2s, color .2s; }
+.fqg-filter.is-on { background: var(--fqg-ink); color: #fff; }
+
+/* the questions: soft rows 8 apart; + folds into − as the answer opens */
+.fqg-list { display: grid; gap: 8px; }
+.fqg-item { border-radius: 14px; background: var(--fqg-row); transition: background-color .3s cubic-bezier(.16,1,.3,1); }
+.fqg-item.is-open { background: var(--fqg-row-open); }
+.fqg-h { margin: 0; font: inherit; }
+.fqg-q { width: 100%; display: grid; grid-template-columns: 36px 1fr 20px; align-items: center; gap: 10px; min-height: 64px; padding: 18px 22px !important; text-align: left; border-radius: 14px; }
+.fqg-q:focus-visible { outline: 2px solid var(--fqg-accent); outline-offset: -2px; }
+.fqg-n { font: 400 15px/1 var(--fqg-font); color: var(--fqg-mute); font-variant-numeric: tabular-nums; }
+.fqg-qt { font: 500 16px/1.4 var(--fqg-font); color: var(--fqg-ink); letter-spacing: -0.01em; }
+.fqg-pm { display: inline-grid; place-items: center; color: var(--fqg-ink); }
+.fqg-pm .fqg-v { transform-origin: 8px 8px; transition: transform .4s cubic-bezier(.16,1,.3,1); }
+.fqg-item.is-open .fqg-pm .fqg-v { transform: scaleY(0); }
+@media (hover: hover) { .fqg-item:not(.is-open):hover { background: color-mix(in srgb, var(--fqg-row) 70%, var(--fqg-line)); } }
+/* smooth height: a grid row from 0fr to 1fr, no measuring */
+.fqg-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.16,1,.3,1); }
+.fqg-item.is-open .fqg-a { grid-template-rows: 1fr; }
+.fqg-a-in { overflow: hidden; padding: 0 56px 0 68px; opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .4s cubic-bezier(.16,1,.3,1), padding .45s cubic-bezier(.16,1,.3,1); }
+.fqg-item.is-open .fqg-a-in { opacity: 1; transform: none; padding-bottom: 20px; transition-delay: .05s; }
+.fqg-a-in p { margin-top: -6px; font: 400 14px/1.6 var(--fqg-font); color: var(--fqg-text); max-width: 60ch; text-wrap: pretty; }
+.fqg-a-in p + p { margin-top: 10px; }
+.fqg-foot { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px/1 var(--fqg-font); color: var(--fqg-mute); }
+.fqg-vote { display: inline-flex; align-items: center; gap: 6px; }
+.fqg-vote button, .fqg-copy { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px !important; border-radius: 999px; color: var(--fqg-mute); transition: background-color .15s, color .15s; }
+.fqg-vote button { width: 30px; padding: 0 !important; justify-content: center; }
+@media (hover: hover) { .fqg-vote button:hover, .fqg-copy:hover { background: color-mix(in srgb, var(--fqg-ink) 7%, transparent); color: var(--fqg-ink); } }
+.fqg-thanks { color: var(--fqg-ink); }
+.fqg-empty { padding: 40px 16px; text-align: center; }
+.fqg-empty-title { font: 500 16px/1.3 var(--fqg-font); }
+.fqg-empty-text { margin-top: 6px !important; font: 400 14px/1.5 var(--fqg-font); color: var(--fqg-text); }
+
+@media (max-width: 860px) {
+  .fqg-card { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px 20px; border-radius: 24px; }
+  .fqg-side { display: contents; }
+  .fqg-head { order: 1; } .fqg-main { order: 2; } .fqg-help { order: 3; padding-top: 8px; }
+  .fqg-q { padding: 16px 16px !important; grid-template-columns: 30px 1fr 18px; }
+  .fqg-a-in { padding: 0 16px 0 56px; }
+}
+@media (max-width: 860px) { .fqg.fqg-backdrop { padding: 32px 12px; } }
+@media (max-width: 420px) { .fqg-a-in { padding-left: 16px; } .fqg-n { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .fqg-a, .fqg-a-in, .fqg-pm .fqg-v, .fqg-item { transition: none; } }
+</style><section class="fqg-card"><div class="fqg-side"><div class="fqg-head"><p class="fqg-eyebrow"><span class="fqg-dot" aria-hidden="true"></span>FAQ</p><h2 class="fqg-title">Questions people often ask</h2></div><div class="fqg-help"><p class="fqg-help-title">Still have a question?</p><p class="fqg-help-text">Write to us and a real person will get back to you, usually within a day.</p><button type="button" class="fqg-cta">Contact us</button></div></div><div class="fqg-main"><div class="fqg-list"><div id="faq-free-tier" class="fqg-item is-open"><h3 class="fqg-h"><button type="button" class="fqg-q" aria-expanded="true" aria-controls="faq-a-free-tier"><span class="fqg-n">01</span><span class="fqg-qt">Can I start without paying?</span><span class="fqg-pm"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path class="fqg-v" d="M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span></button></h3><div class="fqg-a" id="faq-a-free-tier" role="region" aria-hidden="false"><div class="fqg-a-in"><p>Yes. The starter tier is free for as long as you like, with three projects and every core feature. Upgrade only when you need more room.</p></div></div></div><div id="faq-teammates" class="fqg-item"><h3 class="fqg-h"><button type="button" class="fqg-q" aria-expanded="false" aria-controls="faq-a-teammates"><span class="fqg-n">02</span><span class="fqg-qt">How do I bring my team in?</span><span class="fqg-pm"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path class="fqg-v" d="M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span></button></h3><div class="fqg-a" id="faq-a-teammates" role="region" aria-hidden="true"><div class="fqg-a-in"><p>Send invites from Settings, then People. Everyone gets their own login and a role you choose, and edits show up for the whole team as they happen.</p></div></div></div><div id="faq-connect" class="fqg-item"><h3 class="fqg-h"><button type="button" class="fqg-q" aria-expanded="false" aria-controls="faq-a-connect"><span class="fqg-n">03</span><span class="fqg-qt">Will it work with the tools we already use?</span><span class="fqg-pm"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path class="fqg-v" d="M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span></button></h3><div class="fqg-a" id="faq-a-connect" role="region" aria-hidden="true"><div class="fqg-a-in"><p>It connects to the usual suspects: Slack, Notion, GitHub, Google Drive and Figma, plus an open API and webhooks for anything else.</p></div></div></div><div id="faq-plans" class="fqg-item"><h3 class="fqg-h"><button type="button" class="fqg-q" aria-expanded="false" aria-controls="faq-a-plans"><span class="fqg-n">04</span><span class="fqg-qt">Can I change plans later?</span><span class="fqg-pm"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path class="fqg-v" d="M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span></button></h3><div class="fqg-a" id="faq-a-plans" role="region" aria-hidden="true"><div class="fqg-a-in"><p>Any time. Moving up starts straight away and you pay only the difference; moving down takes effect when the current period ends.</p></div></div></div><div id="faq-security" class="fqg-item"><h3 class="fqg-h"><button type="button" class="fqg-q" aria-expanded="false" aria-controls="faq-a-security"><span class="fqg-n">05</span><span class="fqg-qt">How is my data kept safe?</span><span class="fqg-pm"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path class="fqg-v" d="M8 2.5v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span></button></h3><div class="fqg-a" id="faq-a-security" role="region" aria-hidden="true"><div class="fqg-a-in"><p>Everything is encrypted in transit and at rest, backed up daily, and you can export or delete your data whenever you want.</p></div></div></div></div></div></section></div></div>
