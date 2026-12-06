@@ -9,7 +9,7 @@ export function EmptyState() {
   return (
     <div className="empty">
       <b>One conversation. Pick up where you left off.</b>
-      Lumi remembers the plans, people and priorities you&apos;ve shared.
+      JenyAI remembers the plans, people and priorities you&apos;ve shared.
     </div>
   );
 }

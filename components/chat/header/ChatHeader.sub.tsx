@@ -1,5 +1,5 @@
 export function TitleButton({ title, expanded, onClick }: { title: string; expanded: boolean; onClick: () => void }) {
-  // bot-inspired avatar pill like shop.html — squircle mimic with Lumi double-leaf
+  // bot-inspired avatar pill like shop.html — squircle mimic with JenyAI double-leaf
   return (
     <button className="ttl" aria-haspopup="menu" aria-expanded={expanded} onClick={onClick}>
       <span style={{ width: 24, height: 24, borderRadius: 8, background: "var(--ink)", color: "var(--card)", display: "grid", placeItems: "center", boxShadow: "0 1px 3px rgba(0,0,0,.12)" }}>

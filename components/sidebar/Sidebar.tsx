@@ -27,7 +27,7 @@ function IconSettings() {
     </svg>
   );
 }
-function LumiLogo() {
+function JenyAILogo() {
   return (
     <svg width="24" height="20" viewBox="0 0 52 44" aria-hidden="true">
       <path d="M2 20a17 17 0 0 1 34 0z" fill="currentColor" />
@@ -60,8 +60,8 @@ export function Sidebar({
     else onToast("Chat — focus");
   };
   return (
-    <div className="shop-nav" aria-label="Lumi navigation">
-      {/* Logo — Lumi double-leaf, not shop droplet */}
+    <div className="shop-nav" aria-label="JenyAI navigation">
+      {/* Logo — JenyAI double-leaf, not shop droplet */}
       <div className="shop-logo">
         <a
           aria-label="Home"
@@ -73,7 +73,7 @@ export function Sidebar({
           }}
           style={{ background: "var(--ink)", color: "var(--card)" }}
         >
-          <LumiLogo />
+          <JenyAILogo />
         </a>
       </div>
 

@@ -151,13 +151,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const botTaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    const c = localStorage.getItem("lumileftcols");
-    const lm = localStorage.getItem("lumilayout") as any;
+    const c = localStorage.getItem("jenyaileftcols") || localStorage.getItem("lumileftcols");
+    const lm = (localStorage.getItem("jenyailayout") || localStorage.getItem("lumilayout")) as any;
     if (c) setLeftCols(Math.max(3, Math.min(9, parseInt(c, 10) || 7)));
     if (lm) setLayoutMode(lm);
   }, []);
-  useEffect(() => localStorage.setItem("lumileftcols", String(leftCols)), [leftCols]);
-  useEffect(() => localStorage.setItem("lumilayout", layoutMode), [layoutMode]);
+  useEffect(() => localStorage.setItem("jenyaileftcols", String(leftCols)), [leftCols]);
+  useEffect(() => localStorage.setItem("jenyailayout", layoutMode), [layoutMode]);
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
     const sync = () => setShowBoard(!m.matches);
@@ -185,49 +185,82 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast(`Email sent to ${data.to}`);
   }, [showToast]);
 
+  // P4 (RESEARCH.md §8): chat creates a real Job via /api/chat and follows it.
+  // Slow is fine — the Board shows Running → Needs you → Done.
+  const pollJob = useCallback((jobId: string, tries = 0) => {
+    if (tries > 100) {
+      setIsThinking(false);
+      setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Still working", time: "0:00", bodies: ["This is taking longer than usual. Check the Jobs panel on your Board — I'll post the answer there."] }]);
+      return;
+    }
+    setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/jobs/${jobId}`);
+        if (!res.ok) throw new Error("job fetch failed");
+        const data = await res.json();
+        const job = data.job;
+        if (!job) throw new Error("no job");
+        if (job.status === "done") {
+          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Done", time: "0:00", bodies: [job.result || "Done — see your Board."] }]);
+          setIsThinking(false);
+          setSugOpen(true);
+          return;
+        }
+        if (job.status === "needs_approval") {
+          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Needs your approval", time: "0:00", bodies: [`${job.draft || "I have a plan ready."} Open your Board to approve or reject it.`] }]);
+          setIsThinking(false);
+          setSugOpen(true);
+          return;
+        }
+        if (job.status === "failed" || job.status === "rejected" || job.status === "cancelled") {
+          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not finish", time: "0:00", bodies: [job.error || job.result || "Something went wrong. You can retry it from the Jobs panel on your Board."] }]);
+          setIsThinking(false);
+          setSugOpen(true);
+          return;
+        }
+        pollJob(jobId, tries + 1);
+      } catch {
+        pollJob(jobId, tries + 1);
+      }
+    }, 3000);
+  }, []);
+
   const handleSend = useCallback(() => {
     const txt = input.trim();
     if (!txt && files.length === 0 && !quote) return;
     if (!txt && files.length === 0) return;
-    const userMsg: Msg = { id: `u${Date.now()}`, role: "user", text: txt || files.map((f) => f.name).join(", "), quote: quote || undefined };
+    const text = quote ? `> ${quote}\n${txt || files.map((f) => f.name).join(", ")}` : txt || files.map((f) => f.name).join(", ");
+    const userMsg: Msg = { id: `u${Date.now()}`, role: "user", text };
     setMessages((p) => [...p, userMsg]);
     setInput("");
     setFiles([]);
     setQuote(null);
     setSugOpen(false);
     setIsThinking(true);
-    setTimeout(() => {
-      const lower = txt.toLowerCase();
-      if (lower.includes("image") || lower.includes("picture") || lower.includes("generate") || lower.includes("draw") || lower.includes("photo") || lower.includes("picture")) {
-        const prompt = txt.replace(/.*?(image|picture|generate|draw|photo)\s*(of)?\s*/i, "").trim() || txt;
-        const data = { prompt: prompt.slice(0, 120) || "A serene landscape with mountains at sunset" };
-        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", widget: "image", data } as Msg]);
+    void (async () => {
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const why = data?.error === "unauthorized"
+            ? "Please sign in first, then ask me again."
+            : "I couldn't start that job. Check your connection and try again.";
+          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not start", time: "0:00", bodies: [why] }]);
+          setIsThinking(false);
+          return;
+        }
+        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "On it", time: "0:00", bodies: ["Working on it — I'll put the answer here and track it on your Board."] }]);
+        pollJob(data.jobId);
+      } catch {
+        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not start", time: "0:00", bodies: ["I couldn't start that job. Check your connection and try again."] }]);
         setIsThinking(false);
-        setSugOpen(true);
-        return;
       }
-      if (lower.includes("email") || lower.includes("draft") || lower.includes("send")) {
-        const subject = lower.includes("launch") ? "Launch moves to next Thursday" : txt.slice(0, 50) || "Draft";
-        const data = { to: "studio@company.com", subject, body: `<p>Hey <span class="sa-at" contenteditable="false">@Studio team</span></p><p>${txt}</p>` };
-        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", widget: "email", data } as Msg]);
-        setIsThinking(false);
-        setSugOpen(true);
-        return;
-      }
-      const replies: Record<string, { title: string; time: string; bodies: string[] }> = {
-        "how do we test": { title: "Testing the welcome screen", time: "1:32", bodies: ["Design will test two variants with eight customers next week — one with a single guided task, one with the checklist. Completion rate and time-to-first-task are the signals.", "Engineering will instrument the starter project load so we know if it stays instant at under 300ms."] },
-        cut: { title: "Steps we can cut now", time: "0:58", bodies: ["Three of the five screens can go. Workspace naming can default to the company domain, theme choice can move to settings, and the role survey can wait until the second session.", "Keep the sign-in and the first task; everything else becomes an optional checklist item."] },
-        default: { title: "Why people leave early", time: "4:02", bodies: ["Most people who leave do it on the third setup screen, where they are asked to invite teammates before they have seen anything worth sharing. The second spike is an empty workspace: with nothing on screen, the next step is unclear.", "Moving invites after the first finished task and opening on a starter project should remove both."] },
-      };
-      let key: keyof typeof replies = "default";
-      if (lower.includes("test")) key = "how do we test";
-      else if (lower.includes("cut") || lower.includes("which")) key = "cut";
-      const r = replies[key];
-      setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: r.title, time: r.time, bodies: r.bodies }]);
-      setIsThinking(false);
-      setSugOpen(true);
-    }, 1100);
-  }, [input, files, quote]);
+    })();
+  }, [input, files, quote, pollJob]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {

@@ -1,0 +1,110 @@
+# JenyAI — free self-hosted stack (RESEARCH.md §4). One VPS (~€4.50/mo Hetzner CX22).
+# Usage (from repo root):  docker compose --env-file infra/.env -f infra/docker-compose.yml up -d
+# Security: only api/nango bind to 127.0.0.1 — put Cloudflare/Coolify/Caddy in
+# front for HTTPS. Postgres/Redis are NEVER published.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jenyai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jenyai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-jenyai}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./migrations/001_p2_auth_tenancy.sql:/docker-entrypoint-initdb.d/02-p2.sql:ro
+      - ./migrations/002_p3_model_usage.sql:/docker-entrypoint-initdb.d/03-p3.sql:ro
+      - ./migrations/003_p4_jobs.sql:/docker-entrypoint-initdb.d/04-p4.sql:ro
+      - ./migrations/004_p5_memory_board.sql:/docker-entrypoint-initdb.d/05-p5.sql:ro
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jenyai} -d ${POSTGRES_DB:-jenyai}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: jenyai-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  nango-server:
+    # FREE self-hosted Nango: Auth + Proxy only — all we use (RESEARCH.md §4.1).
+    # Pinned to the @nangohq/node SDK version in backend/package.json.
+    image: ${NANGO_IMAGE:-nangohq/nango-server:hosted-0.72.6}
+    container_name: jenyai-nango
+    restart: unless-stopped
+    platform: linux/amd64
+    environment:
+      # Generate once: openssl rand -base64 32 — NEVER change after first boot
+      # (every stored credential is encrypted with it).
+      NANGO_ENCRYPTION_KEY: ${NANGO_ENCRYPTION_KEY:?set NANGO_ENCRYPTION_KEY in infra/.env}
+      NANGO_DB_USER: ${POSTGRES_USER:-jenyai}
+      NANGO_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      NANGO_DB_HOST: postgres
+      NANGO_DB_NAME: nango
+      NANGO_DB_SSL: "false"
+      RECORDS_DATABASE_URL: postgresql://${POSTGRES_USER:-jenyai}:${POSTGRES_PASSWORD}@postgres:5432/nango
+      SERVER_PORT: "3003"
+      NANGO_SERVER_URL: ${NANGO_SERVER_URL:-http://localhost:3003}
+      NANGO_PUBLIC_SERVER_URL: ${NANGO_SERVER_URL:-http://localhost:3003}
+      NANGO_DASHBOARD_USERNAME: ${NANGO_DASHBOARD_USERNAME:-admin}
+      NANGO_DASHBOARD_PASSWORD: ${NANGO_DASHBOARD_PASSWORD:?set NANGO_DASHBOARD_PASSWORD in infra/.env}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      NANGO_LOGS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${NANGO_PORT:-3003}:3003"
+      - "127.0.0.1:${NANGO_CONNECT_UI_PORT:-3009}:3009"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: jenyai-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      # Provider keys are capped in their consoles per owner decision;
+      # they live ONLY in infra/.env on the host (never committed).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MEKO_DATA_API_KEY: ${MEKO_DATA_API_KEY:-}
+      MEKO_MCP_URL: ${MEKO_MCP_URL:-https://mcp.mekodata.ai/mcp}
+      # Secret key from YOUR self-hosted Nango dashboard (not Nango Cloud).
+      NANGO_KEY: ${NANGO_KEY:?set NANGO_KEY in infra/.env}
+      NANGO_HOST: http://nango-server:3003
+      TURSO_DATABASE_URL: file:/app/data/mastra.db
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jenyai}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jenyai}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in infra/.env}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${API_PORT:-4111}:4111"
+    volumes:
+      - mastra-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nango-server:
+        condition: service_started
+
+volumes:
+  pgdata:
+  redisdata:
+  mastra-data:

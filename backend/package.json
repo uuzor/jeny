@@ -1,0 +1,38 @@
+{
+  "name": "jenyai-backend",
+  "version": "1.0.0",
+  "description": "A general-purpose Mastra agent with a local workspace, shell tools, memory, task tracking, web access, and recurring schedules.",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "start": "mastra start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.130",
+    "@mastra/core": "latest",
+    "@mastra/duckdb": "latest",
+    "@mastra/libsql": "latest",
+    "@mastra/mcp": "^2.12.0",
+    "@mastra/memory": "latest",
+    "@mastra/observability": "latest",
+    "@nangohq/node": "^0.72.6",
+    "ai": "^7.1.1",
+    "pg": "^8.23.1",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/pg": "^8.23.1",
+    "mastra": "latest",
+    "typescript": "^6.0.3"
+  }
+}

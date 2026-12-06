@@ -105,7 +105,7 @@ export function Shell({
 
   return (
     <div
-      className="aip aip-bd lumi-shell"
+      className="aip aip-bd jenyai-shell"
       style={
         {
           "--aip-ink": "var(--ink)",

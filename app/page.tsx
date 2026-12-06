@@ -3,17 +3,24 @@ import path from "path";
 import Link from "next/link";
 
 export default function LandingPage() {
+  // NOTE: keep the filenames as string literals. A helper taking the path as
+  // a parameter makes the path statically unknown, and Next's file tracer
+  // then sweeps the whole project tree — including backend/src/mastra/public/
+  // mastra.duckdb.wal, which the running backend locks (build FATAL os error
+  // 32). Literals trace exactly these three files.
   const base = process.cwd();
-  const read = (p: string) => {
-    try {
-      return fs.readFileSync(path.join(base, /*turbopackIgnore: true*/ p), "utf8");
-    } catch {
-      return "";
-    }
-  };
-  const landing = read("landing-extract2.html");
-  const question = read("question-extract.html");
-  const footer = read("footer-extract.html");
+  let landing = "";
+  let question = "";
+  let footer = "";
+  try {
+    landing = fs.readFileSync(path.join(base, "landing-extract2.html"), "utf8");
+  } catch { /* preview without extract */ }
+  try {
+    question = fs.readFileSync(path.join(base, "question-extract.html"), "utf8");
+  } catch { /* preview without extract */ }
+  try {
+    footer = fs.readFileSync(path.join(base, "footer-extract.html"), "utf8");
+  } catch { /* preview without extract */ }
   const html = landing + question + footer;
   return (
     <>

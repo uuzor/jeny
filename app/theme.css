@@ -1,4 +1,4 @@
-/* Lumi theme — light/dark via [data-theme] — mirrors bento alf-scope dark vars */
+/* JenyAI theme — light/dark via [data-theme] — mirrors bento alf-scope dark vars */
 :root {
   --bg: #f7f7f8;
   --bg-soft: #f4f4f2;
@@ -42,7 +42,7 @@
 }
 
 /* map old --aip-* to new vars for compat */
-.lumi-shell { --aip-bg: var(--aip-bg); --aip-card: var(--card); --aip-line: var(--line); --aip-ink: var(--ink); --aip-text: var(--text); --aip-muted: var(--muted); --aip-faint: var(--faint); --aip-soft: var(--soft); }
+.jenyai-shell { --aip-bg: var(--aip-bg); --aip-card: var(--card); --aip-line: var(--line); --aip-ink: var(--ink); --aip-text: var(--text); --aip-muted: var(--muted); --aip-faint: var(--faint); --aip-soft: var(--soft); }
 
 /* global overrides for hard-coded light values — use vars */
 html[data-theme="dark"] { color-scheme: dark; }
@@ -195,24 +195,24 @@ html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
 [data-theme="dark"] span[style*="background:#fff"][style*="border:1px solid #ececea"] { background: var(--card) !important; border-color: var(--line) !important; color: var(--muted) !important; }
 
 /* sidebar */
-[data-theme="dark"] .lumi-sidebar { background: var(--card); border-color: var(--line); }
-[data-theme="dark"] .lumi-sidebar .sb-logo { background: var(--ink); color: var(--card); }
-[data-theme="dark"] .lumi-sidebar .sb-btn { color: var(--muted); }
-[data-theme="dark"] .lumi-sidebar .sb-btn:hover { background: var(--soft); color: var(--ink); }
-[data-theme="dark"] .lumi-sidebar .sb-btn.active { background: var(--soft); color: var(--ink); border-color: var(--line); box-shadow: none; }
-[data-theme="dark"] .lumi-sidebar .sb-sep { background: var(--line); }
-[data-theme="dark"] .lumi-sidebar .sb-bot { background: var(--card); border-color: var(--line); }
-[data-theme="dark"] .lumi-sidebar .sb-bot:hover { border-color: #3a3a3a; }
-[data-theme="dark"] .lumi-sidebar .sb-bot.active { border-color: var(--ink); }
-[data-theme="dark"] .lumi-sidebar .sb-bot-add { background: var(--soft); color: var(--muted); }
-[data-theme="dark"] .lumi-sidebar .sb-avatar { background: #2a3a2a; color: var(--ink); }
+[data-theme="dark"] .jenyai-sidebar { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .jenyai-sidebar .sb-logo { background: var(--ink); color: var(--card); }
+[data-theme="dark"] .jenyai-sidebar .sb-btn { color: var(--muted); }
+[data-theme="dark"] .jenyai-sidebar .sb-btn:hover { background: var(--soft); color: var(--ink); }
+[data-theme="dark"] .jenyai-sidebar .sb-btn.active { background: var(--soft); color: var(--ink); border-color: var(--line); box-shadow: none; }
+[data-theme="dark"] .jenyai-sidebar .sb-sep { background: var(--line); }
+[data-theme="dark"] .jenyai-sidebar .sb-bot { background: var(--card); border-color: var(--line); }
+[data-theme="dark"] .jenyai-sidebar .sb-bot:hover { border-color: #3a3a3a; }
+[data-theme="dark"] .jenyai-sidebar .sb-bot.active { border-color: var(--ink); }
+[data-theme="dark"] .jenyai-sidebar .sb-bot-add { background: var(--soft); color: var(--muted); }
+[data-theme="dark"] .jenyai-sidebar .sb-avatar { background: #2a3a2a; color: var(--ink); }
 
 /* shell + toast */
-[data-theme="dark"] .toast, [data-theme="dark"] .lumi-shell .toast { background: var(--ink); color: var(--bg); }
+[data-theme="dark"] .toast, [data-theme="dark"] .jenyai-shell .toast { background: var(--ink); color: var(--bg); }
 [data-theme="dark"] .mobile-board-btn { background: var(--soft); border-color: var(--line); color: var(--ink); }
 [data-theme="dark"] .mobile-board-btn:hover { background: #252525; }
 [data-theme="dark"] .board-drawer-scrim.open { background: rgba(0,0,0,.45); }
-[data-theme="dark"] .lumi-shell .chat { box-shadow: var(--shadow); }
+[data-theme="dark"] .jenyai-shell .chat { box-shadow: var(--shadow); }
 [data-theme="dark"] .aip.aip-bd .aip-row { background: var(--bg); }
 
 /* preview */

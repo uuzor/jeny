@@ -1,0 +1,12 @@
+node_modules
+.mastra
+*.db
+*.db-*
+*.duckdb
+*.duckdb.wal
+.env
+.env.*
+!.env.example
+pnpm-*.log
+build-*.log
+dist

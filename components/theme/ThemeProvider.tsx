@@ -16,7 +16,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [resolved, setResolved] = useState<Resolved>("light");
 
   useEffect(() => {
-    const saved = (localStorage.getItem("lumitheme") as Theme | null) || "system";
+    const saved = (localStorage.getItem("jenyaitheme") || localStorage.getItem("lumitheme")) as Theme | null || "system";
     setTheme(saved);
   }, []);
 
@@ -24,7 +24,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const r: Resolved = theme === "system" ? getSystem() : theme;
     setResolved(r);
     document.documentElement.dataset.theme = r;
-    localStorage.setItem("lumitheme", theme);
+    localStorage.setItem("jenyaitheme", theme);
   }, [theme]);
 
   useEffect(() => {

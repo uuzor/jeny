@@ -1,0 +1,10 @@
+# Secret scanning (P0). Run before commits:  gitleaks git --pre-git -v
+# Install: https://github.com/gitleaks/gitleaks — or CI: gitleaks/gitleaks-action
+title = "jenyai gitleaks"
+
+[allowlist]
+description = "Env templates with empty placeholders only"
+paths = [
+  '''(.*)?\.env\.example$''',
+  '''infra/\.env\.example$''',
+]

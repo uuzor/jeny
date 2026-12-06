@@ -17,6 +17,16 @@
 /.next/
 /out/
 
+# backend runtime + deps: kept out of git AND out of Tailwind v4 automatic
+# content detection (which globs the whole project and chokes on the locked
+# mastra.duckdb while the backend runs — "os error 32" build failure / dev wedge).
+backend/node_modules
+backend/.mastra
+backend/src/mastra/public/
+backend/data/
+*.duckdb*
+*.sqlite*
+
 # production
 /build
 
