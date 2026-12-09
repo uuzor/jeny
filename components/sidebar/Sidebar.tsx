@@ -1,5 +1,12 @@
 "use client";
+import { useState } from "react";
 import { GrokBotIcon } from "./Sidebar.sub";
+
+export type SessionUser = {
+  name: string | null;
+  email: string | null;
+  image: string | null;
+} | null;
 
 // Shop icons — exact filled from shop.html, matched style — scaled to app (20px)
 function IconHomeFilled() {
@@ -44,6 +51,10 @@ export function Sidebar({
   onBotClick,
   onAddBot,
   activeView,
+  sessionUser,
+  onSignIn,
+  onSignOut,
+  onSettings,
 }: {
   onShowBoard: () => void;
   onShowChat?: () => void;
@@ -52,7 +63,13 @@ export function Sidebar({
   onBotClick?: (id: string) => void;
   onAddBot?: () => void;
   activeView?: "board" | "bots" | "chat";
+  sessionUser?: SessionUser;
+  onSignIn?: () => void;
+  onSignOut?: () => void;
+  onSettings?: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const initial = (sessionUser?.name || sessionUser?.email || "J").trim().charAt(0).toUpperCase();
   const handleChat = () => {
     if (onShowChat) return onShowChat();
     const el = document.querySelector<HTMLElement>(".chat-wrap");
@@ -102,20 +119,87 @@ export function Sidebar({
           <IconLocation />
         </button>
         {/* Mobile-only Sign in */}
-        <button className="shop-pill-btn shop-pill-signin-mobile" aria-label="Sign in" onClick={() => onToast("Sign in — coming soon")}>
+        <button
+          className="shop-pill-btn shop-pill-signin-mobile"
+          aria-label="Sign in"
+          onClick={() => (sessionUser ? undefined : onSignIn ? onSignIn() : onToast("Sign in"))}
+          style={sessionUser ? { display: "none" } : undefined}
+        >
           <span className="shop-signin-text">Sign in</span>
         </button>
       </nav>
 
       {/* Below — Settings */}
       <nav className="shop-pill shop-pill-account" aria-label="Account">
-        <button className="shop-pill-btn" aria-label="Settings" title="Settings" onClick={() => onToast("Settings — coming soon")}>
+        <button className="shop-pill-btn" aria-label="Settings" title="Settings" onClick={() => (onSettings ? onSettings() : onToast("Settings"))}>
           <IconSettings />
         </button>
-        <button className="shop-pill-btn shop-signin-btn" aria-label="Sign in" title="Sign in" onClick={() => onToast("Sign in — coming soon")}>
-          <span className="shop-avatar">A</span>
-        </button>
+        {sessionUser ? (
+          <button
+            className="shop-pill-btn shop-signin-btn"
+            aria-label="Account"
+            title={sessionUser.email || "Account"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {sessionUser.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={sessionUser.image} alt="" width={28} height={28} style={{ borderRadius: 9999 }} referrerPolicy="no-referrer" />
+            ) : (
+              <span className="shop-avatar">{initial}</span>
+            )}
+          </button>
+        ) : (
+          <button className="shop-pill-btn shop-signin-btn" aria-label="Sign in" title="Sign in" onClick={() => (onSignIn ? onSignIn() : onToast("Sign in"))}>
+            <span className="shop-avatar">?</span>
+          </button>
+        )}
       </nav>
+
+      {sessionUser && menuOpen && (
+        <>
+          <button
+            aria-label="Close account menu"
+            onClick={() => setMenuOpen(false)}
+            style={{ position: "fixed", inset: 0, zIndex: 60, background: "transparent", border: 0, cursor: "default" }}
+          />
+          <div
+            role="menu"
+            aria-label="Account"
+            style={{
+              position: "fixed", left: 76, bottom: 24, zIndex: 61, minWidth: 220,
+              background: "var(--card)", color: "var(--ink)", border: "1px solid var(--line)",
+              borderRadius: 16, boxShadow: "var(--shadow)", padding: 12,
+            }}
+          >
+            <div style={{ padding: "4px 8px 10px", borderBottom: "1px solid var(--line)", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {sessionUser.name || "JenyAI user"}
+              </div>
+              {sessionUser.email && (
+                <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {sessionUser.email}
+                </div>
+              )}
+            </div>
+            <button
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                onSignOut?.();
+              }}
+              style={{
+                width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer",
+                padding: "8px", borderRadius: 10, fontSize: 13, fontWeight: 500, color: "var(--ink)",
+              }}
+              onMouseEnter={(e) => ((e.target as HTMLElement).style.background = "var(--soft)")}
+              onMouseLeave={(e) => ((e.target as HTMLElement).style.background = "transparent")}
+            >
+              Sign out
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

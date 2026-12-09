@@ -1,5 +1,6 @@
 import { Agent } from '@mastra/core/agent'
 import { z } from 'zod'
+import { recordFromResult } from './budget'
 import { modelFor } from './modelRouter'
 
 // Proposer: turns a planner result that needs a write into ONE exact,
@@ -13,7 +14,11 @@ const proposer = new Agent({
   model: modelFor('decider'),
 })
 
-const GmailSendPayload = z.object({ raw: z.string().min(1) })
+const GmailSendPayload = z.object({
+  to: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'must be a valid email address'),
+  subject: z.string().min(1).max(200),
+  body: z.string().min(1).max(20000),
+})
 const CalendarCreatePayload = z.object({
   summary: z.string().min(1),
   start: z.string(),
@@ -21,14 +26,18 @@ const CalendarCreatePayload = z.object({
   description: z.string().optional(),
   location: z.string().optional(),
 })
-const CalendarPatchPayload = z.object({
-  eventId: z.string(),
-  start: z.string().optional(),
-  end: z.string().optional(),
-  summary: z.string().optional(),
-  description: z.string().optional(),
-  location: z.string().optional(),
-})
+const CalendarPatchPayload = z
+  .object({
+    eventId: z.string().regex(/^[A-Za-z0-9_-]+$/),
+    start: z.string().optional(),
+    end: z.string().optional(),
+    summary: z.string().optional(),
+    description: z.string().optional(),
+    location: z.string().optional(),
+  })
+  .refine((o) => o.start || o.end || o.summary || o.description || o.location, {
+    message: 'a patch must change at least one field',
+  })
 
 const Proposal = z.object({
   needsMoreInfo: z.string().nullable().describe('Question for the user when the plan is missing exact details, else null'),
@@ -40,12 +49,13 @@ const Proposal = z.object({
 
 export type Proposal = z.infer<typeof Proposal>
 
-export async function proposeAction(planText: string, toolEvidence: string, userRequest = ''): Promise<Proposal> {
+export async function proposeAction(planText: string, toolEvidence: string, userRequest = '', userId?: string): Promise<Proposal> {
   const res = await proposer.generate(
-    `User request:\n<<<\n${userRequest.slice(0, 3000)}\n>>>\n\nPlan:\n<<<\n${planText.slice(0, 6000)}\n>>>\n\nTool evidence:\n<<<\n${toolEvidence.slice(0, 6000)}\n>>>\n\nDetails given explicitly in the user request (recipient, date, time, title, body) are valid inputs — use them. Write actions use only these shapes:\n- gmail_send: {raw: RFC822 base64url message}\n- calendar_create: {summary, start, end, description?, location?} (RFC3339 times)\n- calendar_patch: {eventId, start?, end?, summary?, description?, location?}`,
+    `User request:\n<<<\n${userRequest.slice(0, 3000)}\n>>>\n\nPlan:\n<<<\n${planText.slice(0, 6000)}\n>>>\n\nTool evidence:\n<<<\n${toolEvidence.slice(0, 6000)}\n>>>\n\nDetails given explicitly in the user request (recipient, date, time, title, body) are valid inputs — use them. Write actions use only these shapes:\n- gmail_send: {to (email address), subject, body} — plain human-readable fields; the server builds the MIME message\n- calendar_create: {summary, start, end, description?, location?} (RFC3339 times)\n- calendar_patch: {eventId, start?, end?, summary?, description?, location?} — must change at least one field`,
     { structuredOutput: { schema: Proposal }, modelSettings: { maxOutputTokens: 4000, temperature: 0 } },
   )
   const p = res.object as Proposal
+  if (userId) await recordFromResult(userId, 'proposer', 'decider', res).catch(() => {})
   // Validate payload shape per action so the executor never receives junk.
   if (!p.needsMoreInfo && p.action && p.payload) {
     const shape =

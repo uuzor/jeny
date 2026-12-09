@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./theme.css";
+import "@/components/auth/auth-design.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 // Self-hosted Geist (app/fonts/): next/font/google's Turbopack runtime import

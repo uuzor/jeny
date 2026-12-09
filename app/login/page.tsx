@@ -1,54 +1,102 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { signIn } from "@/auth";
 import { getSessionUserId } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { AuthArt, GoogleIcon } from "@/components/auth/AuthArt";
 
-// Session is read at request time — blocking page under Cache Components
-// (Next 16 auth guide: opt out with instant=false, adopt streaming later).
+// Session is read at request time, behind Suspense (Next 16 Cache Components
+// auth guide: cookie reads can't live in the static shell). The shell — art,
+// headings, skeleton — prerenders; only the session check streams in.
 export const instant = false;
 
-export default async function LoginPage() {
+function LoginSkeleton() {
+  return (
+    <div className="ad-side center" aria-hidden>
+      <div className="ad-top">
+        <span className="ad-count">JenyAI</span>
+      </div>
+      <div className="ad-step">
+        <h1 className="ad-h" id="login-title">Sign in to JenyAI</h1>
+        <p className="ad-p">One conversation. Your day at a glance. Jeny only acts with your approval.</p>
+        <div className="ad-list">
+          <div className="ad-row" style={{ background: "#f6f6f7" }}>
+            <span className="ad-logo" />
+            <span className="t"><b>&nbsp;</b><span>&nbsp;</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function LoginGate() {
+  // Prerendering stops here: Auth.js generates request randomness
+  // (crypto.getRandomValues) on every auth() call, which must run at
+  // request time, not during the static-shell prerender.
+  await connection();
   const userId = await getSessionUserId();
   if (userId) redirect("/app");
 
   const hasGoogle = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 
   return (
-    <main className="min-h-dvh grid place-items-center p-6" style={{ background: "var(--bg)", color: "var(--ink)" }}>
-      <div
-        className="w-full max-w-sm rounded-3xl p-6"
-        style={{ background: "var(--card)", boxShadow: "var(--shadow)", border: "1px solid var(--line)" }}
-      >
-        <h1 className="text-xl font-semibold tracking-tight">Sign in to JenyAI</h1>
-        <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
+    <div className="ad-side center">
+      <div className="ad-top">
+        <span className="ad-count">JenyAI</span>
+        <Link href="/" className="ad-x" aria-label="Back to home">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </Link>
+      </div>
+      <div className="ad-step" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <h1 className="ad-h" id="login-title">
+          Sign in to JenyAI
+        </h1>
+        <p className="ad-p">
           One conversation. Your day at a glance. Jeny only acts with your approval.
         </p>
-
         {hasGoogle ? (
           <form
-            className="mt-6"
+            className="ad-list"
             action={async () => {
               "use server";
               await signIn("google", { redirectTo: "/app" });
             }}
           >
-            <button
-              type="submit"
-              className="w-full h-11 rounded-full text-sm font-medium text-white"
-              style={{ background: "var(--pill)" }}
-            >
-              Continue with Google
+            <button type="submit" className="ad-row cta">
+              <span className="ad-logo">
+                <GoogleIcon />
+              </span>
+              <span className="t">
+                <b>Continue with Google</b>
+              </span>
             </button>
           </form>
         ) : (
-          <p className="mt-6 text-sm rounded-2xl p-3" style={{ background: "var(--soft)", color: "var(--muted)" }}>
+          <p className="ad-note" style={{ marginTop: 24 }}>
             Google sign-in is not configured yet. Set <code>AUTH_GOOGLE_ID</code>,{" "}
             <code>AUTH_GOOGLE_SECRET</code> and <code>AUTH_SECRET</code> (see infra/.env.example).
           </p>
         )}
+      </div>
+      <p className="ad-note" style={{ paddingBottom: 10 }}>Your connected accounts and memories stay yours. Jeny never trains on your data.</p>
+    </div>
+  );
+}
 
-        <p className="mt-4 text-xs" style={{ color: "var(--faint)" }}>
-          Your connected accounts and memories stay yours. Jeny never trains on your data.
-        </p>
+export default function LoginPage() {
+  return (
+    <main className="ad" style={{ minHeight: "100dvh", background: "var(--bg)" }}>
+      <div className="ad-in shell">
+        <div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+          <AuthArt />
+          <Suspense fallback={<LoginSkeleton />}>
+            <LoginGate />
+          </Suspense>
+        </div>
       </div>
     </main>
   );

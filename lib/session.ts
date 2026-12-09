@@ -17,12 +17,18 @@ export async function getSessionUser(): Promise<{
   id: string;
   email: string | null;
   name: string | null;
+  image: string | null;
 } | null> {
   try {
     const session = await auth();
     const id = (session?.user as { id?: string } | undefined)?.id;
     if (!id) return null;
-    return { id, email: session?.user?.email ?? null, name: session?.user?.name ?? null };
+    return {
+      id,
+      email: session?.user?.email ?? null,
+      name: session?.user?.name ?? null,
+      image: session?.user?.image ?? null,
+    };
   } catch {
     return null;
   }

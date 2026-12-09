@@ -1,10 +1,15 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { useAppState } from "@/lib/app-context";
 import { Shell } from "./Shell";
-import { Sidebar } from "@/components/sidebar/Sidebar";
+import { Sidebar, type SessionUser } from "@/components/sidebar/Sidebar";
 import { Preview } from "@/components/preview/Preview";
+import { Onboarding } from "@/components/onboarding/Onboarding";
+import { signOutAction } from "@/app/actions";
+
+const ONBOARDED_KEY = "jenyai-onboarded";
 
 function PathnameSync({ onChange }: { onChange: (p: string) => void }) {
   const pathname = usePathname();
@@ -29,7 +34,38 @@ export function ShellChrome({
   const [showBoard, setShowBoard] = useState(true);
   const [pathname, setPathname] = useState("/");
   const [isMobileChrome, setIsMobileChrome] = useState(false);
+  const [onboardOpen, setOnboardOpen] = useState(false);
+  const onboardCheckedRef = useRef(false);
   const router = useRouter();
+
+  // Identity for the sidebar + first-run onboarding (TanStack-cached). The
+  // app layout already guarantees a session server-side; display state only.
+  const sessionQuery = useQuery({
+    queryKey: ["session"],
+    queryFn: async () => {
+      const res = await fetch("/api/session", { credentials: "same-origin" });
+      if (!res.ok) throw new Error(`session ${res.status}`);
+      return (await res.json()) as { ok: true; user: NonNullable<SessionUser>; isNew: boolean };
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const sessionUser: SessionUser | undefined = sessionQuery.data?.user ?? undefined;
+
+  useEffect(() => {
+    if (onboardCheckedRef.current || !sessionQuery.data) return;
+    onboardCheckedRef.current = true;
+    if (sessionQuery.data.isNew) {
+      try {
+        if (!window.localStorage.getItem(ONBOARDED_KEY)) setOnboardOpen(true);
+      } catch { /* private mode: show once per load */ setOnboardOpen(true); }
+    }
+  }, [sessionQuery.data]);
+
+  const finishOnboarding = () => {
+    try { window.localStorage.setItem(ONBOARDED_KEY, "1"); } catch { /* ignore */ }
+    setOnboardOpen(false);
+  };
 
   useEffect(() => {
     const m = window.matchMedia("(max-width: 690px)");
@@ -139,6 +175,10 @@ export function ShellChrome({
               }
             }}
             onToast={showToast}
+            sessionUser={sessionUser}
+            onSignIn={() => router.push("/login")}
+            onSignOut={() => signOutAction()}
+            onSettings={() => router.push("/settings")}
             bots={bots.map((b) => ({ id: b.id, name: b.name }))}
             onBotClick={(id) => {
               if (layoutMode === "chatOnly") setLayoutMode("both");
@@ -159,6 +199,7 @@ export function ShellChrome({
       />
       {modal}
       {children}
+      <Onboarding open={onboardOpen} userName={sessionUser?.name} onDone={finishOnboarding} />
     </>
   );
 }

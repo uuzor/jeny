@@ -7,6 +7,10 @@ import type { JobRow } from '../lib/db'
 // approvedAction + sha256(exact payload) must match what the user approved.
 // We pass the stored canonical payload_text back verbatim so key order (and
 // therefore the hash) is identical to approval time.
+// NOTE on retries: Gmail send / Calendar create have no provider-side
+// idempotency key, so a provider timeout after commit would double-send on
+// retry. Retries happen only via explicit user retry from the Board (after
+// the user can check Sent), never automatically — see runOneJob's attempt cap.
 const WRITE_TOOLS: Record<string, any> = {
   gmail_send: gmailSendTool,
   calendar_create: calendarCreateTool,
@@ -24,8 +28,8 @@ export async function executeApproved(job: JobRow): Promise<{ ok: boolean; statu
     return rows[0] as any | undefined
   })
   if (!approval) {
-    await updateJob(userId, jobId, { status: 'failed', error: 'approved approval not found', finished_at: new Date().toISOString() })
-    return { ok: false, status: 'failed', error: 'approved approval not found' }
+    await updateJob(userId, jobId, { status: 'failed', error: 'no approved approval found for job', finished_at: new Date().toISOString() })
+    return { ok: false, status: 'failed', error: 'no approved approval found for job' }
   }
 
   const tool = WRITE_TOOLS[approval.action]

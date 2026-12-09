@@ -1,5 +1,6 @@
 import { Agent } from '@mastra/core/agent'
 import { z } from 'zod'
+import { recordFromResult } from './budget'
 import { modelFor } from './modelRouter'
 
 // Verifier (RESEARCH.md §5.1 + §8 step 4): a second, fresh cheap pass that
@@ -19,7 +20,7 @@ const Verdict = z.object({
   correctedDraft: z.string().nullable().describe('Draft with unsupported claims removed/corrected, or null if unfixable'),
 })
 
-export async function verifyDraft(draft: string, sources: string[], opts?: { proposal?: boolean }) {
+export async function verifyDraft(draft: string, sources: string[], opts?: { proposal?: boolean; userId?: string }) {
   const joined = sources.map((s, i) => `[source ${i + 1}]\n${s.slice(0, 3000)}`).join('\n\n')
   // Proposal mode (write path): the draft is an action AWAITING HUMAN APPROVAL,
   // not an executed fact. It is justified when every payload field comes from
@@ -35,5 +36,6 @@ export async function verifyDraft(draft: string, sources: string[], opts?: { pro
     prompt,
     { structuredOutput: { schema: Verdict }, modelSettings: { maxOutputTokens: 4000, temperature: 0 } },
   )
+  if (opts?.userId) await recordFromResult(opts.userId, 'verifier', 'verifier', res).catch(() => {})
   return res.object as z.infer<typeof Verdict>
 }

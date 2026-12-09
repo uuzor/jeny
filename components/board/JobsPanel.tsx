@@ -1,22 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-
-type Job = {
-  id: string;
-  kind: string;
-  status: string;
-  input_message: string;
-  draft: string | null;
-  result: string | null;
-  error: string | null;
-  created_at: string;
-  approval_id: string | null;
-  action: string | null;
-  user_summary: string | null;
-  cost_estimate: string | null;
-  approval_status: string | null;
-  expires_at: string | null;
-};
+import { useCallback } from "react";
+import { useJobs, useJobAction, type Job, type JobDecision } from "@/lib/jobs";
+import { useAppState } from "@/lib/app-context";
 
 const STATUS_LABEL: Record<string, string> = {
   queued: "Queued",
@@ -29,51 +14,28 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function JobsPanel({ onToast }: { onToast?: (m: string) => void }) {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/jobs");
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.ok) setJobs(data.jobs);
-    } catch {
-      /* offline / signed out — panel stays empty */
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const t = setInterval(load, 8000);
-    return () => clearInterval(t);
-  }, [load]);
+  const { data } = useJobs();
+  const jobs: Job[] = data?.jobs ?? [];
+  const actionMutation = useJobAction();
+  const { followJob } = useAppState();
+  const busy = actionMutation.isPending && actionMutation.variables ? `${actionMutation.variables.id}${actionMutation.variables.decision}` : null;
 
   const act = useCallback(
-    async (job: Job, decision: "approve" | "reject" | "retry") => {
-      setBusy(job.id + decision);
-      try {
-        const res = await fetch(`/api/jobs/${job.id}/${decision}`, { method: "POST" });
-        const data = await res.json();
-        if (data.ok) {
-          onToast?.(
-            decision === "approve"
-              ? "Approved — running it now"
-              : decision === "reject"
-                ? "Rejected"
-                : "Requeued",
-          );
-          load();
-        } else {
-          onToast?.("Could not update that job");
-        }
-      } catch {
-        onToast?.("Could not update that job");
-      } finally {
-        setBusy(null);
-      }
+    (job: Job, decision: JobDecision) => {
+      actionMutation.mutate(
+        { id: job.id, decision },
+        {
+          onSuccess: () => {
+            onToast?.(
+              decision === "approve" ? "Approved — running it now" : decision === "reject" ? "Rejected" : "Requeued",
+            );
+            if (decision === "approve" || decision === "retry") followJob(job.id);
+          },
+          onError: () => onToast?.("Could not update that job"),
+        },
+      );
     },
-    [load, onToast],
+    [actionMutation, followJob, onToast],
   );
 
   const active = jobs.filter((j) => ["queued", "running", "needs_approval"].includes(j.status));

@@ -1,5 +1,6 @@
 import { Agent } from '@mastra/core/agent'
 import { z } from 'zod'
+import { recordFromResult } from './budget'
 import { modelFor } from './modelRouter'
 
 // Decider (RESEARCH.md §5.1, LumiAI pattern): tiny classifier that runs
@@ -33,10 +34,11 @@ const Pick = z.object({
   reason: z.string(),
 })
 
-export async function pick(question: string, options: string[], input: string) {
+export async function pick(question: string, options: string[], input: string, userId?: string) {
   const res = await decider.generate(
     `${question}\nOptions: ${options.join(' | ')}\n\nInput:\n<<<\n${input.slice(0, 6000)}\n>>>`,
     { structuredOutput: { schema: Pick }, modelSettings: { maxOutputTokens: 4000, temperature: 0 } },
   )
+  if (userId) await recordFromResult(userId, 'decider', 'decider', res).catch(() => {})
   return res.object as z.infer<typeof Pick>
 }

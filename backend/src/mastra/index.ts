@@ -11,7 +11,6 @@ import {
 // NOTE: agents/agent.ts (template, has sandbox/shell) is intentionally NOT
 // registered — see RESEARCH.md §7.2. Only `jenyai` is exposed.
 import { jenyai } from './agents/jenyai';
-import { startScheduleTool, stopScheduleTool } from './tools/schedule-tools';
 import { internalJobsRunRoute } from './routes/internal';
 
 export const mastra = new Mastra({
@@ -19,7 +18,6 @@ export const mastra = new Mastra({
     externals: ['@duckdb/node-bindings'],
   },
   agents: { jenyai },
-  tools: { startScheduleTool, stopScheduleTool },
   server: {
     apiRoutes: [internalJobsRunRoute],
   },

@@ -112,7 +112,7 @@ function ChatSlotInner() {
           setShowHist(false);
         }}
         onNewChat={() => {
-          setMessages(INITIAL.slice(0, 2) as any);
+          setMessages([]);
           showToast("New chat started");
         }}
         onClear={() => {
@@ -209,8 +209,7 @@ function ChatSlotInner() {
         setShowHist(false);
       }}
       onNewChat={() => {
-        // INITIAL is inside handle? For now clear
-        setMessages((prev) => prev.slice(0, 2));
+        setMessages([]);
         showToast("New chat started");
       }}
       onClear={() => {

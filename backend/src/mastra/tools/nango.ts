@@ -35,9 +35,10 @@ function requireUserId(context: any, toolId: string): string {
 }
 
 async function lookupConnectionId(userId: string, integration: string): Promise<string | null> {
+  // First-class userId filter (per the SDK types) — not a tags workaround.
   const res = await getNango().listConnections({
     integrationId: integration,
-    tags: { end_user_id: userId },
+    userId,
     limit: 1,
   } as any)
   const conns = (res as any)?.connections ?? []
@@ -78,7 +79,7 @@ async function proxyAllowlisted(
   method: string,
   endpoint: string,
   kind: 'read' | 'write',
-  data?: Record<string, unknown>,
+  opts?: { data?: Record<string, unknown>; params?: Record<string, string | number> },
 ) {
   assertAllowed(integration, method, endpoint, kind)
   const connectionId = await lookupConnectionId(userId, integration)
@@ -86,7 +87,16 @@ async function proxyAllowlisted(
     return { ok: false as const, error: 'not_connected' as const, hint: `Enable ${integration} in Chat → Tools, then retry.` }
   }
   try {
-    const res = await getNango().proxy({ method, endpoint, providerConfigKey: integration, connectionId, data } as any)
+    // GET query strings go in `params` (per the SDK's ProxyConfiguration
+    // type) — `data` is the request body and is ignored on GETs.
+    const res = await getNango().proxy({
+      method,
+      endpoint,
+      providerConfigKey: integration,
+      connectionId,
+      ...(opts?.data !== undefined ? { data: opts.data } : {}),
+      ...(opts?.params !== undefined ? { params: opts.params } : {}),
+    } as any)
     return { ok: true as const, data: (res as any)?.data ?? res }
   } catch (err: any) {
     return {
@@ -130,8 +140,9 @@ export const gmailSearchTool = createTool({
   }),
   execute: async (inputData, context) => {
     const userId = requireUserId(context, 'gmail_search')
-    const data = { q: inputData.q, maxResults: inputData.maxResults }
-    return proxyAllowlisted(userId, 'gmail', 'GET', '/gmail/v1/users/me/messages', 'read', data)
+    return proxyAllowlisted(userId, 'gmail', 'GET', '/gmail/v1/users/me/messages', 'read', {
+      params: { q: inputData.q, maxResults: inputData.maxResults },
+    })
   },
 })
 
@@ -155,14 +166,15 @@ export const calendarListTool = createTool({
   }),
   execute: async (inputData, context) => {
     const userId = requireUserId(context, 'calendar_list')
-    const data: Record<string, unknown> = {
-      timeMin: inputData.timeMin,
-      singleEvents: true,
-      orderBy: 'startTime',
-      maxResults: inputData.maxResults,
-      ...(inputData.timeMax ? { timeMax: inputData.timeMax } : {}),
-    }
-    return proxyAllowlisted(userId, 'google-calendar', 'GET', '/calendar/v3/calendars/primary/events', 'read', data)
+    return proxyAllowlisted(userId, 'google-calendar', 'GET', '/calendar/v3/calendars/primary/events', 'read', {
+      params: {
+        timeMin: inputData.timeMin,
+        singleEvents: 'true',
+        orderBy: 'startTime',
+        maxResults: inputData.maxResults,
+        ...(inputData.timeMax ? { timeMax: inputData.timeMax } : {}),
+      },
+    })
   },
 })
 
@@ -176,23 +188,49 @@ export const notionSearchTool = createTool({
   execute: async (inputData, context) => {
     const userId = requireUserId(context, 'notion_search')
     return proxyAllowlisted(userId, 'notion', 'POST', '/v1/search', 'read', {
-      query: inputData.query,
-      page_size: inputData.page_size,
+      data: { query: inputData.query, page_size: inputData.page_size },
     })
   },
 })
 
 // ── Write tools (NOT registered on the agent — approval executor only) ──
 
+// Human-readable send fields. The RFC822 + base64url encoding happens
+// server-side in buildGmailRaw() — the model never hand-rolls MIME, and the
+// approval card + verifier see exactly what will be sent.
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function encodeSubject(subject: string): string {
+  if (/^[\x00-\x7F]*$/.test(subject) && subject.length <= 78) return subject
+  return `=?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`
+}
+
+export function buildGmailRaw(to: string, subject: string, body: string): string {
+  const lines = [
+    `To: ${to}`,
+    `Subject: ${encodeSubject(subject)}`,
+    'Content-Type: text/plain; charset=utf-8',
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    body,
+  ]
+  return Buffer.from(lines.join('\r\n'), 'utf8').toString('base64url')
+}
+
 export const gmailSendTool = createTool({
   id: 'gmail_send',
   description: 'Send an email as the user. WRITE — requires approval bound to this exact payload.',
-  inputSchema: z.object({ raw: z.string().min(1).describe('RFC 822 message, base64url-encoded') }),
+  inputSchema: z.object({
+    to: z.string().regex(emailRe, 'must be a valid email address'),
+    subject: z.string().min(1).max(200),
+    body: z.string().min(1).max(20000),
+  }),
   execute: async (inputData, context) => {
     const gate = checkApproval(context, 'gmail_send', inputData)
     if (gate) return gate
     const userId = requireUserId(context, 'gmail_send')
-    return proxyAllowlisted(userId, 'gmail', 'POST', '/gmail/v1/users/me/messages/send', 'write', { raw: inputData.raw })
+    const raw = buildGmailRaw(inputData.to, inputData.subject, inputData.body)
+    return proxyAllowlisted(userId, 'gmail', 'POST', '/gmail/v1/users/me/messages/send', 'write', { data: { raw } })
   },
 })
 
@@ -217,7 +255,7 @@ export const calendarCreateTool = createTool({
       ...(inputData.description ? { description: inputData.description } : {}),
       ...(inputData.location ? { location: inputData.location } : {}),
     }
-    return proxyAllowlisted(userId, 'google-calendar', 'POST', '/calendar/v3/calendars/primary/events', 'write', data)
+    return proxyAllowlisted(userId, 'google-calendar', 'POST', '/calendar/v3/calendars/primary/events', 'write', { data })
   },
 })
 
@@ -249,7 +287,7 @@ export const calendarPatchTool = createTool({
       'PATCH',
       `/calendar/v3/calendars/primary/events/${inputData.eventId}`,
       'write',
-      data,
+      { data },
     )
   },
 })

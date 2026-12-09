@@ -1,6 +1,10 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 
+// PARKED: not registered on any agent or in index.ts. Recurring schedules
+// are model-initiated writes (cron + arbitrary prompt, no approval, and
+// stop_schedule takes any ID with no ownership check). Re-register in the
+// bots phase behind the approvals path — never as a free planner tool.
 export const startScheduleTool = createTool({
   id: 'start_schedule',
   description: 'Start a recurring schedule for the default agent.',

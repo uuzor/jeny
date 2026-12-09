@@ -217,6 +217,81 @@ Chat: "Reschedule my dentist to next week and tell them why"
 
 Why this wins: ChatGPT-class tools answer fast and hallucinate a booking. You take 2 minutes, show receipts, and are right. Board/Jobs UI makes waiting *visible and trustworthy* instead of a spinner. Every step is also your ContextCon evidence: collective memory (step 1), shared knowledge (§6), decision trace (steps 4–7), token efficiency (snippets, cache, cheap router).
 
+### Backend map (as running 2026-12-06, commit `588df7d`)
+
+```mermaid
+flowchart TB
+    subgraph WEB["Next.js (:3000)"]
+        CHAT["POST /api/chat"]
+        APPR["POST /api/jobs/[id]/approve|reject|retry"]
+    end
+    subgraph ENTRY["Mastra entry"]
+        INT["POST /internal/jobs/run<br/>x-internal-key gated · 4-min cap"]
+        RUN["runOneJob()<br/>jobs/runner.ts"]
+        CLAIM["claim_next_job()<br/>SECURITY DEFINER · only<br/>cross-user operation"]
+    end
+    subgraph PIPE["Job pipeline (scoped to job.user_id via app.user_id)"]
+        BUDGET["0 · checkBudget<br/>token gate"]
+        PLAN["1-3 · planner: jenyai.generate<br/>GLM-5.3-Flash via sie().chat · maxSteps 20"]
+        PICK{"4a · pick write|answer<br/>classifies USER REQUEST<br/>DeepSeek fast"}
+        VERIFY_A["verifyDraft answer"]
+        PROP["4b · proposeAction<br/>user request + plan + evidence"]
+        VERIFY_P["verifyDraft proposal mode<br/>payload must match user request"]
+        EXEC["executeApproved<br/>hash-checked Nango run"]
+    end
+    subgraph TOOLS["Toolset (activeTools filter)"]
+        MEM["memory_search · memory_save<br/>always on, user-owned"]
+        NANGO["Nango read-only tools<br/>gated by chat_tool_config"]
+        MEKO["Meko MCP collective memory<br/>graceful degrade on auth failure"]
+        SCHED["startScheduleTool<br/>stopScheduleTool"]
+    end
+    subgraph MODELS["modelRouter (SIE when SIE_API_KEY set)"]
+        PL["planner → GLM-5.3-Flash"]
+        DV["decider/verifier → DeepSeek-V4.1-Flash<br/>fast, non-reasoning"]
+        FR["frontier → DeepSeek-V4.1-Flash"]
+    end
+    subgraph MEMSYS["Private memory"]
+        ENC["SIE encode<br/>arctic-embed-l-v2 · 1024-dim"]
+        VEC[("pgvector cosine<br/>memory_facts")]
+        RE["SIE rerank<br/>Qwen3-Reranker-0.6B"]
+    end
+    subgraph DB[("Postgres (Neon via ExtraOrbital)<br/>FORCE RLS everywhere")]
+        JOBS["jobs"]
+        APRT["approvals<br/>payload + payload_hash"]
+        BOARD["tasks · reminders<br/>updates · notes"]
+        USERS["users"]
+    end
+    CHAT -->|"INSERT job queued"| JOBS
+    CHAT -.->|"after(triggerWorker)"| INT
+    APPR -->|"approve → requeue"| JOBS
+    APPR -.->|"fire worker"| INT
+    INT --> RUN --> CLAIM -->|"one queued job"| BUDGET
+    BUDGET --> PLAN
+    PLAN --> TOOLS
+    PLAN --> PICK
+    PICK -->|"answer"| VERIFY_A -->|"done"| JOBS
+    PICK -->|"write"| PROP --> VERIFY_P
+    VERIFY_P -->|"ok"| APRT
+    VERIFY_P -->|"unfixable"| JOBS
+    APRT -->|"status approved<br/>next run"| EXEC --> NANGO
+    EXEC -->|"done"| JOBS
+    PLAN <--> MODELS
+    PICK <--> DV
+    VERIFY_A <--> DV
+    VERIFY_P <--> DV
+    PROP <--> DV
+    MEM --> ENC --> VEC --> RE
+    MEKO -.->|"traces into"| PLAN
+    RUN --> DB
+```
+
+- **One door in**: the worker route is the only cross-user code path (`claim_next_job`). Everything after the claim runs as `app.user_id = job.user_id`.
+- **Slow over wrong, in order**: budget gate → plan → classify → propose → verify → approve → hash-checked execute. Nothing writes outside JenyAI without a pending `approvals` row carrying a SHA-256 `payload_hash`.
+- **Two verifier modes**: answer mode fact-checks text; proposal mode checks the *payload against the user's request* (planner disclaimers like "no tool active" don't veto).
+- **Memory is two-tier**: private pgvector memory (always on, per-user, deletable/exportable) vs. Meko collective memory (degrades gracefully on auth failure).
+- **Models**: planner reasons on GLM-5.3-Flash; structured-output calls (pick/propose/verify) run on the fast DeepSeek model with a 4000-token cap.
+- **Not on the map on purpose**: `agents/agent.ts` (template with sandbox/shell) exists but is unregistered — P0 keeps it out of the runtime.
+
 ---
 
 ## 9. Revised build order (supersedes parts of task.md)
@@ -297,6 +372,8 @@ ExtraOrbital preference saved globally (`~/.config/opencode/AGENTS.md`); `pre-se
 - Mastra's built-in `webSearchTool` is provider-native (OpenAI/Anthropic/Google/xAI only) and hard-fails on SIE models; it was removed from the agent toolset (also consistent with the P0 no-web posture). `web_search` is no longer offered until a provider-agnostic search tool exists.
 - Local development now runs on **ExtraOrbital Postgres** (`npx extraorbital add postgres` → Neon, project `p-8bb81224`, env in root `.env`). Local frontend fixes (Dec 2026, all verified in `next dev`): (1) Tailwind v4 auto content detection globbed the whole repo and choked on the backend's locked `mastra.duckdb` — `globals.css` now uses `@import "tailwindcss" source(none)` + explicit `@source ../app|../components`, and root `.gitignore` excludes backend runtime dirs; (2) `next/font/google` is unresolvable under pnpm in Next 16.4.6 (`@vercel/turbopack-next/...` not installed) — Geist variable woff2 vendored to `app/fonts/` + `next/font/local`, same `--font-geist-*` tokens; (3) `app/page.tsx` read its HTML extracts through a `read(p)` helper, making the path statically unknown so the file tracer swept the project and died on the locked `.duckdb.wal` (os error 32) — now three literal `readFileSync` calls. `/`, `/login` (with Google button), and `/api/*` all serve locally. Full local pipeline green 9/9 (`scripts/local/e2e-jobs.mjs`, `mastra dev` on :4111): memory save → done + facts stored; recall → done citing stored facts; email + calendar → `needs_approval` with hashed approval rows and exact payloads.
 - Write-path verifier fix: the planner disclaims when no integration tools are active ("I can't send emails myself"), and the old verifier compared the proposal against that disclaimer — so identical conditions passed for email but failed for calendar. `verifyDraft()` now has proposal mode: the user request is source 1 and its explicit details (recipient/date/time/title/body) justify the payload; missing tool calls don't invalidate a proposal awaiting human approval (`lib/verify.ts`, `jobs/runner.ts`). Neon gives the app a scoped role (`xo_owner`) that owns the tables but has **no BYPASSRLS and no CREATEROLE**, so the two cross-tenant helpers could not bypass FORCE RLS via function ownership. `infra/migrations/006_managed_pg_definer.sql` keeps the helpers' signatures but opens a transaction-scoped hole with `set_config('app.auth_context','signin',true)` (users read/insert/update) and `set_config('app.worker','on',true)` (jobs read/update); ordinary requests only set `app.user_id`, so isolation is unchanged. `005` now skips `OWNER TO postgres` when that role does not exist. Verified locally: 14/14 DB checks (upsert idempotency, jobs/approvals/board/memory RLS, `claim_next_job`, SIE 1024-dim embed → pgvector cosine, cascade delete).
+- Review fixes (2026-12-08, all in `backend/src/mastra`): Gmail proposals are now human-readable `{to, subject, body}` — the model never hand-rolls MIME; `tools/nango.ts` builds RFC822+base64url server-side (`buildGmailRaw`, RFC2047 subject), so the approval card and verifier see exactly what sends. `ask_user`/`autoResumeSuspendedTools` and `start/stop_schedule` unregistered from the agent and `index.ts` (a suspended run would wedge fire-and-forget jobs; schedules had no approval or ownership check). Nango reads now send queries via `params` (per the SDK's `ProxyConfiguration` type) instead of `data`, and `lookupConnectionId` uses the first-class `userId` filter. `pick`/`verifyDraft`/`proposeAction` record token usage via `recordFromResult` (budgets previously counted the planner only); `checkBudget` takes a per-user advisory lock against concurrent claims. `calendar_patch` proposals require at least one changed field.
+- Chat/approvals/settings wiring (2026-12-09): TanStack Query (`lib/jobs.ts`: `useJobs` adaptive polling, `useJob`, `useSendChat`, optimistic `useJobAction`) drives chat sends from `lib/app-context.tsx` (tracked-job phases announce Done/Needs-you in-stream), the in-chat `ApprovalStrip`, and the Board `JobsPanel` off one cache. Full-screen `/settings` (kb design from `settings.html`): profile name save, theme, memory view/delete/export/wipe, per-tool toggles (`/api/tools/toggle`), MCP/model status — all live APIs, no placeholders. Verified: pipeline 9/9 (one slow-settle retry), approvals E2E 8/8, auth loop 7/7, settings E2E 11/11, production build 23 routes green.
 - Two runtime bugs found by the first real live job: (1) AI SDK v5+ resolves `provider(id)` to the **Responses API**, but SIE only serves `/v1/chat/completions` — `sieModel()` now uses `provider.chat(id)` (verified with a live tool call); (2) `getActiveTools()` returned only integration tools, and Mastra's `activeTools` **filters** the agent toolset, so `memory_search`/`memory_save` were unavailable during jobs — the runner now always includes them. Also fixed `toolLoader` SQL: the query used only `$2` while pg still requires `$1` to appear, and `set_config` now casts `$1::text`.
 - Structured-output calls truncated on GLM-5.3-Flash (`finishReason: length`) because its reasoning tokens consume the default output budget. `decide`/`verify`/`proposeAction` now pass `modelSettings: { maxOutputTokens: 4000, temperature: 0 }`, and the decider/verifier roles default to `SIE_FAST_MODEL` = `deepseek-ai/DeepSeek-V4.1-Flash-1017` (no reasoning, ~3x faster). The write/answer classifier prompt now states that saving to the user's own private memory is **not** an external write, so memory requests no longer get routed to an approval proposal.
 - Live flow verified on E2B (SIE planner): "remember my dentist" → `memory_save` → 2 facts stored → job `done`; "when is my dentist appointment?" → `memory_search` → answered Dr. Rahman + morning preference; usage recorded (14.8k tokens). One more classifier bug surfaced: a send-email request whose planner output read "draft awaiting approval" was classified `answer`, so no approval row was created. Local probes showed the fix: classify the **user request**, not the planner wording — the prompt now says "write" wins even when the planner only drafted or asked to confirm (probe: 3/3 correct; old prompt 0/3).

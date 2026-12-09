@@ -2,7 +2,7 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import type { AiFile, Msg } from "./types";
 import type { Bot } from "@/components/bots/types";
-import { INITIAL } from "./constants";
+import { ApiError, useJobs, useSendChat, TERMINAL_STATUSES } from "./jobs";
 
 type AppState = {
   messages: Msg[];
@@ -57,6 +57,7 @@ type AppState = {
   showBoard: boolean;
   setShowBoard: React.Dispatch<React.SetStateAction<boolean>>;
   showToast: (m: string) => void;
+  followJob: (jobId: string) => void;
   handleSend: () => void;
   handleKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onFilesPicked: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -80,7 +81,7 @@ export function useAppState() {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [messages, setMessages] = useState<Msg[]>(INITIAL);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<{ name: string }[]>([]);
   const [quote, setQuote] = useState<string | null>(null);
@@ -179,88 +180,116 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleTrail = useCallback((id: string) => requestAnimationFrame(() => setTrailOpen((p) => ({ ...p, [id]: !p[id] }))), []);
 
   const handleWidgetClose = useCallback((id: string) => setMessages((p) => p.filter((m) => m.id !== id)), []);
-  const handleWidgetSend = useCallback((id: string, data: any) => {
-    setMessages((p) => p.filter((m) => m.id !== id));
-    setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Email sent", time: "0:12", bodies: [`Email to ${data.to} sent — "${data.subject}".`] } as Msg]);
-    showToast(`Email sent to ${data.to}`);
-  }, [showToast]);
 
-  // P4 (RESEARCH.md §8): chat creates a real Job via /api/chat and follows it.
-  // Slow is fine — the Board shows Running → Needs you → Done.
-  const pollJob = useCallback((jobId: string, tries = 0) => {
-    if (tries > 100) {
-      setIsThinking(false);
-      setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Still working", time: "0:00", bodies: ["This is taking longer than usual. Check the Jobs panel on your Board — I'll post the answer there."] }]);
-      return;
-    }
-    setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/jobs/${jobId}`);
-        if (!res.ok) throw new Error("job fetch failed");
-        const data = await res.json();
-        const job = data.job;
-        if (!job) throw new Error("no job");
-        if (job.status === "done") {
-          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Done", time: "0:00", bodies: [job.result || "Done — see your Board."] }]);
-          setIsThinking(false);
-          setSugOpen(true);
-          return;
-        }
-        if (job.status === "needs_approval") {
-          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Needs your approval", time: "0:00", bodies: [`${job.draft || "I have a plan ready."} Open your Board to approve or reject it.`] }]);
-          setIsThinking(false);
-          setSugOpen(true);
-          return;
-        }
-        if (job.status === "failed" || job.status === "rejected" || job.status === "cancelled") {
-          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not finish", time: "0:00", bodies: [job.error || job.result || "Something went wrong. You can retry it from the Jobs panel on your Board."] }]);
-          setIsThinking(false);
-          setSugOpen(true);
-          return;
-        }
-        pollJob(jobId, tries + 1);
-      } catch {
-        pollJob(jobId, tries + 1);
-      }
-    }, 3000);
+  // P4 (RESEARCH.md §8): chat creates a real Job via /api/chat (Superlinked
+  // planner/memory behind it) and follows it through the shared TanStack
+  // "jobs" query — the same cache the approval strip and Board panel read.
+  // Slow is fine — Running → Needs you → Done, right here in the stream.
+  const sendChat = useSendChat();
+  const jobsQuery = useJobs();
+  const [trackedJobIds, setTrackedJobIds] = useState<string[]>([]);
+  const announcedRef = useRef(new Map<string, string>());
+
+  const followJob = useCallback((jobId: string) => {
+    setTrackedJobIds((p) => (p.includes(jobId) ? p : [...p, jobId]));
+    setIsThinking(true);
+    setSugOpen(false);
   }, []);
+
+  useEffect(() => {
+    const jobs = jobsQuery.data?.jobs;
+    if (!jobs || trackedJobIds.length === 0) return;
+    const stillTracked: string[] = [];
+    let anyActive = false;
+    for (const id of trackedJobIds) {
+      const job = jobs.find((j) => j.id === id);
+      if (!job) {
+        stillTracked.push(id);
+        anyActive = true;
+        continue;
+      }
+      if (TERMINAL_STATUSES.has(job.status)) {
+        if (announcedRef.current.get(id) !== job.status) {
+          announcedRef.current.set(id, job.status);
+          setMessages((p) => [
+            ...p,
+            job.status === "done"
+              ? { id: `a${job.id}-done`, role: "ai", title: "Done", time: "0:00", bodies: [job.result || "Done — see your Board."] }
+              : {
+                  id: `a${job.id}-${job.status}`,
+                  role: "ai",
+                  title: job.status === "rejected" ? "Rejected" : "Could not finish",
+                  time: "0:00",
+                  bodies: [job.error || job.result || "Something went wrong. You can retry it from the Jobs panel on your Board."],
+                },
+          ]);
+        }
+      } else {
+        stillTracked.push(id);
+        anyActive = true;
+        if (job.status === "needs_approval" && announcedRef.current.get(id) !== "approval") {
+          announcedRef.current.set(id, "approval");
+          setMessages((p) => [
+            ...p,
+            {
+              id: `a${job.id}-approval`,
+              role: "ai",
+              title: "Needs your approval",
+              time: "0:00",
+              bodies: [`${job.user_summary || job.draft || "I have a plan ready."} Approve or reject it on the card below — nothing runs until you do.`],
+            },
+          ]);
+        }
+      }
+    }
+    if (!anyActive) {
+      setIsThinking(false);
+      setSugOpen(true);
+    }
+    setTrackedJobIds((p) => (p.length === stillTracked.length && p.every((v, i) => v === stillTracked[i]) ? p : stillTracked));
+  }, [jobsQuery.data, trackedJobIds]);
+
+  const sendText = useCallback(
+    (text: string) => {
+      if (sendChat.isPending) return;
+      setMessages((p) => [...p, { id: `u${Date.now()}`, role: "user", text }]);
+      setSugOpen(false);
+      setIsThinking(true);
+      sendChat.mutate(text, {
+        onSuccess: (data) => followJob(data.jobId),
+        onError: (err) => {
+          const why =
+            err instanceof ApiError && err.status === 401
+              ? "Please sign in first, then ask me again."
+              : err instanceof ApiError && err.status === 503
+                ? "I couldn't reach the backend just now. Try again in a moment."
+                : "I couldn't start that job. Check your connection and try again.";
+          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not start", time: "0:00", bodies: [why] }]);
+          setIsThinking(false);
+          setSugOpen(true);
+        },
+      });
+    },
+    [sendChat, followJob],
+  );
+
+  const handleWidgetSend = useCallback(
+    (id: string, data: { to: string; subject: string; body: string }) => {
+      setMessages((p) => p.filter((m) => m.id !== id));
+      sendText(`Send an email to ${data.to} with subject "${data.subject}" and body "${data.body}"`);
+    },
+    [sendText],
+  );
 
   const handleSend = useCallback(() => {
     const txt = input.trim();
-    if (!txt && files.length === 0 && !quote) return;
     if (!txt && files.length === 0) return;
     const text = quote ? `> ${quote}\n${txt || files.map((f) => f.name).join(", ")}` : txt || files.map((f) => f.name).join(", ");
-    const userMsg: Msg = { id: `u${Date.now()}`, role: "user", text };
-    setMessages((p) => [...p, userMsg]);
     setInput("");
     setFiles([]);
     setQuote(null);
-    setSugOpen(false);
-    setIsThinking(true);
-    void (async () => {
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          const why = data?.error === "unauthorized"
-            ? "Please sign in first, then ask me again."
-            : "I couldn't start that job. Check your connection and try again.";
-          setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not start", time: "0:00", bodies: [why] }]);
-          setIsThinking(false);
-          return;
-        }
-        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "On it", time: "0:00", bodies: ["Working on it — I'll put the answer here and track it on your Board."] }]);
-        pollJob(data.jobId);
-      } catch {
-        setMessages((p) => [...p, { id: `a${Date.now()}`, role: "ai", title: "Could not start", time: "0:00", bodies: ["I couldn't start that job. Check your connection and try again."] }]);
-        setIsThinking(false);
-      }
-    })();
-  }, [input, files, quote, pollJob]);
+    sendText(text);
+  }, [input, files, quote, sendText]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -291,7 +320,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        messages, setMessages, input, setInput, files, setFiles, quote, setQuote, memory, setMemory, big, setBig, closed, setClosed, sugOpen, setSugOpen, activeSug, setActiveSug, trailOpen, setTrailOpen, searchOpen, setSearchOpen, model, setModel, showHist, setShowHist, showMore, setShowMore, showModel, setShowModel, showTools, setShowTools, web, setWeb, mic, setMic, toast, setToast, isThinking, setIsThinking, title, previewFile, setPreviewFile, bots, setBots, leftCols, setLeftCols, layoutMode, setLayoutMode, showBoard, setShowBoard, showToast, handleSend, handleKeyDown, onFilesPicked, onInput, toggleTrail, handleWidgetClose, handleWidgetSend, bodyRef, taRef, fileRef, botBodyRef, botTaRef,
+        messages, setMessages, input, setInput, files, setFiles, quote, setQuote, memory, setMemory, big, setBig, closed, setClosed, sugOpen, setSugOpen, activeSug, setActiveSug, trailOpen, setTrailOpen, searchOpen, setSearchOpen, model, setModel, showHist, setShowHist, showMore, setShowMore, showModel, setShowModel, showTools, setShowTools, web, setWeb, mic, setMic, toast, setToast, isThinking, setIsThinking, title, previewFile, setPreviewFile, bots, setBots, leftCols, setLeftCols, layoutMode, setLayoutMode, showBoard, setShowBoard, showToast, followJob, handleSend, handleKeyDown, onFilesPicked, onInput, toggleTrail, handleWidgetClose, handleWidgetSend, bodyRef, taRef, fileRef, botBodyRef, botTaRef,
       }}
     >
       {children}

@@ -1,5 +1,6 @@
 "use client";
 import { ChatBody } from "./body/ChatBody";
+import { ApprovalStrip } from "./ApprovalStrip";
 import { ChatFooter } from "./footer/ChatFooter";
 import { ChatHeader } from "./header/ChatHeader";
 import type { Msg } from "@/lib/types";
@@ -158,6 +159,7 @@ export function Chat({
             onWidgetSend={onWidgetSend}
             onPreviewFile={onPreviewFile}
           />
+          <ApprovalStrip />
           <ChatFooter
             sugOpen={sugOpen}
             activeSug={activeSug}

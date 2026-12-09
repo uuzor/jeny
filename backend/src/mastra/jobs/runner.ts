@@ -99,11 +99,12 @@ export async function runOneJob(): Promise<RunOutcome> {
       'Classify the USER REQUEST, not the planner wording. Answer "write" if the user asks to send, book, cancel, delete, pay, share, or change anything outside JenyAI — even when the planner only produced a draft or asked for confirmation. Answer "answer" only when the user asked a question or asked JenyAI to recall/save its own private memory.',
       ['write', 'answer'],
       `User request:\n${job.input_message}\n\nPlanner result:\n${planText}`,
+      userId,
     )
 
     if (kind.choice !== 'write') {
       // Read-only: verify the answer, then done.
-      const verdict = await verifyDraft(planText, [planText, evidence].filter(Boolean))
+      const verdict = await verifyDraft(planText, [planText, evidence].filter(Boolean), { userId })
       const result = verdict.ok ? planText : (verdict.correctedDraft ?? planText)
       await updateJob(userId, jobId, {
         status: 'done',
@@ -117,7 +118,7 @@ export async function runOneJob(): Promise<RunOutcome> {
     }
 
     // 4b. Write path: propose ONE exact action, verify, ask approval.
-    const proposal = await proposeAction(planText, evidence, job.input_message)
+    const proposal = await proposeAction(planText, evidence, job.input_message, userId)
     if (proposal.needsMoreInfo || !proposal.action || !proposal.payload) {
       await updateJob(userId, jobId, {
         status: 'done',
@@ -132,7 +133,7 @@ export async function runOneJob(): Promise<RunOutcome> {
     const verdict = await verifyDraft(
       `User request:\n${job.input_message}\n\n${proposal.userSummary}\nAction: ${proposal.action}\nPayload: ${payloadText}`,
       [job.input_message, planText, evidence],
-      { proposal: true },
+      { proposal: true, userId },
     )
     if (!verdict.ok && !verdict.correctedDraft) {
       return fail(`I could not verify the planned action against its sources: ${verdict.issues.join('; ').slice(0, 500)}`)

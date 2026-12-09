@@ -24,6 +24,9 @@ async function usageToday(db: Pool, userId: string): Promise<number> {
   try {
     await client.query('BEGIN')
     await client.query("SELECT set_config('app.user_id', $1, true)", [userId])
+    // Serialize concurrent budget checks for the same user so two workers
+    // racing claim_next_job() cannot both pass on the same balance.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`budget:${userId}`])
     const { rows } = await client.query(
       `SELECT COALESCE(SUM(tokens_in + tokens_out),0)::bigint AS total
          FROM user_model_usage WHERE day = CURRENT_DATE`,

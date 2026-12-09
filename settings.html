@@ -1,0 +1,267 @@
+<html lang="en" class="cue-cur" data-cur="arrow"><script src="chrome-extension://oljchdcgmibnjbbopolafbjncfhdacjb/inpage.js"></script><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Base — Cue</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; font-family: Inter, system-ui, sans-serif; }
+</style>
+<link id="kb-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap"></head>
+<body>
+<div id="root"><div class="kb"><style>/* kit-shield: undo Tailwind preflight inside the component (Kit) */
+:where(.kb) { line-height: normal; color: CanvasText; tab-size: 8; font-feature-settings: normal; font-variation-settings: normal; -webkit-text-size-adjust: auto; -webkit-tap-highlight-color: initial; }
+:where(.kb) :where(*), :where(.kb) :where(*)::before, :where(.kb) :where(*)::after { box-sizing: revert; margin: revert; padding: revert; border-width: revert; border-style: revert; border-color: revert; outline-color: revert; }
+:where(.kb) :where(ol, ul, menu) { list-style: revert; }
+:where(.kb) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+:where(.kb) :where(a) { color: revert; text-decoration: revert; }
+:where(.kb) :where(b, strong) { font-weight: revert; }
+:where(.kb) :where(small, sub, sup) { font-size: revert; }
+:where(.kb) :where(code, kbd, samp, pre) { font-family: revert; font-size: revert; font-feature-settings: revert; font-variation-settings: revert; }
+:where(.kb) :where(img, svg, video, canvas, audio, iframe, embed, object) { display: revert; vertical-align: revert; }
+:where(.kb) :where(img, video) { max-width: revert; height: revert; }
+:where(.kb) :where(button, input, select, optgroup, textarea) { font: revert; letter-spacing: revert; color: revert; border-radius: revert; background-color: revert; opacity: revert; }
+:where(.kb) :where(button, input[type="button"], input[type="reset"], input[type="submit"]) { appearance: revert; }
+:where(.kb) :where(textarea) { resize: revert; }
+:where(.kb) :where(table) { text-indent: revert; border-color: revert; border-collapse: revert; }
+:where(.kb) :where(summary) { display: revert; }
+:where(.kb) ::placeholder { color: revert; opacity: revert; }
+
+.kb{position:relative;width:100%;height:100vh;height:100dvh;min-height:560px;box-sizing:border-box;display:flex;background:#fff;color:#1a1a1a;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+.kb *,.kb *::before,.kb *::after{box-sizing:border-box}
+:where(.kb) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.kb-rail{width:64px;flex:none;border-right:1px solid #ececec;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.kb-logo{font-weight:600;font-size:16px;letter-spacing:-.04em;margin-bottom:18px}
+.kb-logo i{font-style:normal;color:#3d50e8}
+.kb-rb{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#5f5f5f;position:relative}
+.kb-rb:hover{background:#f4f4f5;color:#111}
+.kb-rb.on{background:#eef0f3;color:#111}
+.kb-rb .tip{position:absolute;left:50px;background:#111;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
+.kb-rb:hover .tip{opacity:1}
+.kb-panel{width:300px;flex:none;border-right:1px solid #ececec;display:flex;flex-direction:column;background:#fcfcfc;transition:width .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.kb.pshut .kb-panel{width:0;opacity:0;overflow:hidden;border-right:0}
+.kb-ph{height:58px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 20px;border-bottom:1px solid #ececec;font-size:17px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+.kb-ph .grow{flex:1}
+.kb-ib{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:#6b6b6b;flex:none}
+.kb-ib:hover{background:#f0f0f1;color:#111}
+.kb-search{height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #ececec;color:#9a9a9a}
+.kb-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:#111}
+.kb-search input::placeholder{color:#a0a0a0}
+.kb-seg{margin:14px 12px 10px;display:flex;padding:3px;border-radius:11px;background:#f0f0f1}
+.kb-seg button{flex:1;height:34px;border-radius:9px;font-size:14.5px;color:#555}
+.kb-seg button.on{background:#fff;color:#111;box-shadow:0 0 0 1px #e3e3e3}
+.kb-tree{flex:1;min-height:0;overflow-y:auto;padding:2px 12px 16px;scrollbar-width:thin;scrollbar-color:#ddd transparent}
+.kb-node{position:relative}
+.kb-row{width:100%;display:flex;align-items:center;gap:9px;height:40px;padding:0 10px;border-radius:10px;font-size:15px;color:#2a2a2a;text-align:left;white-space:nowrap}
+.kb-row:hover{background:#f2f2f3}
+.kb-row.on{background:#eceef1}
+.kb-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kb-row .ct{min-width:28px;height:24px;padding:0 7px;border-radius:7px;border:1px solid #e1e1e1;background:#fff;font-size:12.5px;color:#444;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.kb-row .car{width:14px;height:14px;display:grid;place-items:center;color:#9a9a9a;transition:transform .2s;flex:none}
+.kb-row .car.open{transform:rotate(90deg)}
+.kb-kids{position:relative;margin-left:22px;padding-left:14px}
+.kb-kids::before{content:'';position:absolute;left:0;top:0;bottom:20px;width:1px;background:#dedede}
+.kb-kids>.kb-node>.kb-row::before{content:'';position:absolute;left:-14px;top:20px;width:12px;height:1px;background:#dedede}
+.kb-tag{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 10px;border-radius:10px;font-size:14.5px;text-align:left}
+.kb-tag:hover{background:#f2f2f3}
+.kb-tag.on{background:#eceef1}
+.kb-tag i{width:9px;height:9px;border-radius:50%}
+.kb-tag .ct{margin-left:auto;font-size:12.5px;color:#888}
+.kb-main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.kb-top{height:58px;flex:none;display:flex;align-items:center;gap:10px;padding:0 24px;border-bottom:1px solid #ececec}
+.kb-crumb{display:flex;align-items:center;gap:6px;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden}
+.kb-crumb button{padding:4px 6px;border-radius:7px;color:#8a8a8a}
+.kb-crumb button:hover{background:#f2f2f3;color:#111}
+.kb-crumb .cur{color:#111;display:flex;align-items:center;gap:6px}
+.kb-crumb .sep{color:#c4c4c4}
+.kb-top .grow{flex:1}
+.kb-btn{height:36px;padding:0 13px;border-radius:9px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;white-space:nowrap}
+.kb-btn.pri{background:#111;color:#fff}
+.kb-btn.pri:hover{background:#2a2a2a}
+.kb-btn.sec{border:1px solid #e3e3e3}
+.kb-btn.sec:hover{background:#f6f6f6}
+.kb-body{flex:1;min-height:0;overflow-y:auto;padding:24px 24px 40px;background:#fafafa;scrollbar-width:thin;scrollbar-color:#ddd transparent}
+.kb-h{margin:0 0 16px;font-size:24px;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.kb-h small{font-size:13px;font-weight:400;color:#8a8a8a}
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:14px;margin-bottom:34px}
+.kb-fc{border-radius:16px;padding:20px 16px 18px;text-align:center;transition:background .2s;position:relative}
+.kb-fc:hover,.kb-fc:focus-visible{background:#efefef}
+.kb-fc svg{display:block;margin:0 auto 14px;overflow:visible}
+.kb-fc{min-width:0;cursor:pointer;outline:none}
+.kb-fc .paper{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.kb-fc:hover .paper.p1{transform:translate(-6px,-12px) rotate(-6deg)}
+.kb-fc:hover .paper.p2{transform:translate(8px,-16px) rotate(5deg)}
+.kb-fc .front{transition:transform .35s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+.kb-fc:hover .front{transform:perspective(500px) rotateX(-12deg)}
+.kb-fc b{display:block;font-weight:500;font-size:16px;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-fc span.n{font-size:14px;color:#777}
+.kb-fc.new{border:1.5px dashed #d8d8d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777;min-height:196px}
+.kb-fc.new:hover{border-color:#3d50e8;color:#3d50e8;background:#f5f6ff}
+.kb-badges{position:absolute;display:flex}
+.kb-badge{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:10px;font-weight:600}
+.kb-badge+.kb-badge{margin-left:-6px}
+.kb-table{background:#fff;border:1px solid #e8e8e8;border-radius:14px;overflow:hidden}
+.kb-tr{display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(150px,1.3fr) 130px 120px 90px 40px;align-items:center;gap:12px;padding:0 18px;min-height:58px;border-top:1px solid #f0f0f0}
+.kb-tr:first-child{border-top:0}
+.kb-tr.hd{min-height:54px;background:#fcfcfc;color:#666;font-size:14px}
+.kb-tr.hd button{display:inline-flex;align-items:center;gap:5px;color:#666}
+.kb-tr.hd button:hover{color:#111}
+.kb-tr.row:hover{background:#fafafa}
+.kb-tr.row.sel{background:#f5f6ff}
+.kb-fn{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px;text-align:left}
+.kb-fn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-fn:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bbb}
+.kb-ft{flex:none;width:24px;height:28px;border-radius:5px;display:grid;place-items:end center;padding-bottom:3px;font-size:7.5px;font-weight:700;letter-spacing:.02em;color:#fff}
+.kb-by{display:flex;align-items:center;gap:9px;min-width:0;font-size:14.5px;white-space:nowrap}
+.kb-av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:500;color:#555;background:#f0f0f1;border:1px solid #e4e4e4}
+.kb-src{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#555;white-space:nowrap}
+.kb-muted{font-size:13.5px;color:#777;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kb-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.kb-pill{font-size:11px;padding:1px 7px;border-radius:999px;background:#f1f1f2;color:#666}
+.kb-menu{position:absolute;z-index:40;min-width:170px;background:#fff;border:1px solid #e3e3e3;border-radius:11px;padding:4px;display:flex;flex-direction:column;animation:kb-pop .14s ease-out}
+.kb-menu button{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;text-align:left;font-size:13.5px;color:#2a2a2a;white-space:nowrap}
+.kb-menu button:hover{background:#f3f3f4}
+.kb-menu button.danger{color:#d93c2b}
+.kb-menu .hd{font-size:11.5px;color:#999;padding:6px 10px 4px}
+@keyframes kb-pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.kb-empty{padding:40px 20px;text-align:center;color:#8a8a8a;font-size:14px}
+.kb-drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;border-left:1px solid #e8e8e8;z-index:35;display:flex;flex-direction:column;animation:kb-slide .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes kb-slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.kb-drawer .dh{height:58px;display:flex;align-items:center;gap:10px;padding:0 12px 0 20px;border-bottom:1px solid #ececec;font-weight:500}
+.kb-drawer .dh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-drawer .db{flex:1;overflow-y:auto;padding:20px}
+.kb-prev{height:200px;border-radius:12px;background:#f4f4f5;border:1px solid #ececec;display:grid;place-items:center;margin-bottom:18px}
+.kb-meta{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;font-size:13.5px}
+.kb-meta dt{color:#888}
+.kb-meta dd{margin:0;color:#1a1a1a;min-width:0}
+.kb-drawer .acts{display:flex;gap:8px;padding:14px 20px;border-top:1px solid #ececec}
+.kb-rename{width:100%;height:30px;border:1px solid #3d50e8;border-radius:7px;padding:0 8px;font:inherit;font-size:14.5px;outline:none}
+.kb-drop{position:absolute;inset:0;z-index:45;background:rgba(61,80,232,.06);border:2px dashed #3d50e8;border-radius:12px;margin:10px;display:grid;place-items:center;color:#3d50e8;font-weight:500;font-size:16px;pointer-events:none}
+.kb-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;background:#111;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;animation:kb-pop .2s ease-out;white-space:nowrap}
+.kb-scrim{display:none}
+.kb .burger{display:none}
+.kb button:focus-visible,.kb input:focus-visible{outline:2px solid #3d50e8;outline-offset:1px}
+@media (max-width:1100px){.kb-tr{grid-template-columns:minmax(180px,2fr) minmax(130px,1.2fr) 110px 40px}.kb-tr .c-src,.kb-tr .c-size{display:none}}
+@media (max-width:820px){
+  .kb-rail{width:56px}
+  .kb-panel{position:absolute;left:56px;top:0;bottom:0;z-index:40;transform:translateX(calc(-100% - 70px));transition:transform .25s cubic-bezier(.2,.8,.2,1);width:280px!important;opacity:1!important}
+  .kb.drawer .kb-panel{transform:none}
+  .kb.drawer .kb-scrim{display:block;position:absolute;inset:0;z-index:39;background:rgba(0,0,0,.2)}
+  .kb .burger{display:grid}
+  .kb .pcol{display:none}
+  .kb-top{padding:0 12px}
+  .kb-top .kb-btn .t{display:none}
+  .kb-body{padding:18px 14px 30px}
+  .kb-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kb-fc{padding:14px 8px}
+  .kb-tr{grid-template-columns:1fr 40px;padding:10px 12px}
+  .kb-tr .c-by,.kb-tr .c-date{display:none}
+  .kb-tr.hd{display:none}
+}
+@media (prefers-reduced-motion:reduce){.kb *{animation:none!important;transition:none!important}}
+</style><input type="file" multiple="" hidden=""><div class="kb-scrim"></div><nav class="kb-rail" aria-label="Sections"><div class="kb-logo">Cue<i>.</i></div><button class="kb-rb" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"></path></svg><span class="tip">Home</span></button><button class="kb-rb on" aria-label="Knowledge base" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"></ellipse><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"></path></svg><span class="tip">Knowledge base</span></button><button class="kb-rb" aria-label="Sync &amp; sources"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"></path></svg><span class="tip">Sync &amp; sources</span></button><button class="kb-rb" aria-label="Insights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19V11M12 19V5M18 19v-6"></path></svg><span class="tip">Insights</span></button></nav><aside class="kb-panel" aria-label="Knowledge base"><div class="kb-ph">Knowledge Base<span class="grow"></span><button class="kb-ib" aria-label="New folder"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"></path></svg></button><button class="kb-ib pcol" aria-label="Hide panel"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="2.5"></rect><path d="M7.5 3.5v13"></path></svg></button></div><label class="kb-search"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"></circle><path d="M13 13l3.5 3.5"></path></svg><input placeholder="Search…" aria-label="Search files and folders" value=""></label><div class="kb-seg" role="tablist"><button role="tab" aria-selected="true" class="on">Folders</button><button role="tab" aria-selected="false" class="">Tags</button></div><div class="kb-tree"><div class="kb-node"><button class="kb-row on" aria-current="true"><span class="car open" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3 7.5 6l-3 3"></path></svg></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="#3f97e6" fill-opacity="0.18" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Brand &amp; Design</span><span class="ct">15</span></button><div class="kb-kids"><div class="kb-node"><button class="kb-row"><span class="car open" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3 7.5 6l-3 3"></path></svg></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Onboarding</span><span class="ct">6</span></button><div class="kb-kids"><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Week one</span><span class="ct">2</span></button></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Tools &amp; access</span><span class="ct">1</span></button></div></div></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Components</span><span class="ct">4</span></button></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Type &amp; colour</span><span class="ct">2</span></button></div></div></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Launch Notes</span><span class="ct">3</span></button></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Customer Research</span><span class="ct">3</span></button></div><div class="kb-node"><button class="kb-row"><span class="car" aria-hidden="true"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z" fill="none" fill-opacity="0" stroke="#3f97e6" stroke-width="1.5" stroke-linejoin="round"></path></svg><span class="nm">Prompt Library</span><span class="ct">2</span></button></div></div></aside><main class="kb-main"><div class="kb-top"><button class="kb-ib burger" aria-label="Open folders"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 9h12M3 13h12"></path></svg></button><div class="kb-crumb" style="position: relative;"><button class="cur" aria-expanded="false">Brand &amp; Design<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5"></path></svg></button></div><span class="grow"></span><button class="kb-btn sec" aria-label="New folder"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"></path></svg><span class="t">New folder</span></button><button class="kb-btn pri" aria-label="Upload files"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V3M4.8 6 8 2.8 11.2 6M3 13h10"></path></svg><span class="t">Upload</span></button></div><div class="kb-body"><h2 class="kb-h">Folders </h2><div class="kb-grid"><div role="button" tabindex="0" class="kb-fc"><div style="position: relative; width: 100%; max-width: 196px; margin: 0px auto;"><svg width="100%" viewBox="0 0 196 160" aria-hidden="true" style="height: auto;"><defs><clipPath id="kbfr0c"><rect x="0" y="0" width="196" height="160"></rect></clipPath><clipPath id="kbfr0k"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z"></path></clipPath><linearGradient id="kbfr0b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0f7"></stop><stop offset="1" stop-color="#3a8ae0"></stop></linearGradient><linearGradient id="kbfr0f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dcfd"></stop><stop offset=".18" stop-color="#86c5f9"></stop><stop offset=".6" stop-color="#5aa6ef"></stop><stop offset="1" stop-color="#3c8de2"></stop></linearGradient><linearGradient id="kbfr0s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"></stop><stop offset=".45" stop-color="#fff" stop-opacity=".08"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient><linearGradient id="kbfr0e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fa8" stop-opacity="0"></stop><stop offset="1" stop-color="#1f5fa8" stop-opacity=".28"></stop></linearGradient></defs><path d="M14 22a10 10 0 0 1 10-10h44a10 10 0 0 1 7.5 3.4L84 25h88a10 10 0 0 1 10 10v95H14z" fill="url(#kbfr0b)"></path><path d="M24 13h44a9 9 0 0 1 6.8 3L83 26h89" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"></path><g clip-path="url(#kbfr0c)"><g class="paper p1"><rect x="36" y="24" width="74" height="96" rx="6" fill="#fff" stroke="#dfe8f2"></rect><path d="M48 44h40M48 54h48M48 64h32" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g><g class="paper p2"><rect x="88" y="30" width="72" height="92" rx="6" fill="#f7fbff" stroke="#dfe8f2"></rect><rect x="100" y="44" width="32" height="14" rx="3" fill="#bfe0fb"></rect><path d="M100 68h44M100 78h36" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g></g><g class="front"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z" fill="url(#kbfr0f)" fill-opacity=".95"></path><g clip-path="url(#kbfr0k)"><path d="M14 42h110L60 152H14z" fill="url(#kbfr0s)"></path><rect x="14" y="112" width="168" height="40" fill="url(#kbfr0e)"></rect></g><path d="M24.5 43.5h55l12 12h80.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"></path><path d="M14.8 64v74a11 11 0 0 0 11 11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"></path><circle cx="30" cy="136" r="3.2" fill="#fff" fill-opacity=".7"></circle></g></svg><div class="kb-badges" style="left: 14%; bottom: 11%; color: rgb(79, 159, 230);"><span class="kb-badge" title="Google Drive" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">D</span><span class="kb-badge" title="Notion" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">N</span></div></div><b>Onboarding</b><span class="n">6 Files</span></div><div role="button" tabindex="0" class="kb-fc"><div style="position: relative; width: 100%; max-width: 196px; margin: 0px auto;"><svg width="100%" viewBox="0 0 196 160" aria-hidden="true" style="height: auto;"><defs><clipPath id="kbfr1c"><rect x="0" y="0" width="196" height="160"></rect></clipPath><clipPath id="kbfr1k"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z"></path></clipPath><linearGradient id="kbfr1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0f7"></stop><stop offset="1" stop-color="#3a8ae0"></stop></linearGradient><linearGradient id="kbfr1f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dcfd"></stop><stop offset=".18" stop-color="#86c5f9"></stop><stop offset=".6" stop-color="#5aa6ef"></stop><stop offset="1" stop-color="#3c8de2"></stop></linearGradient><linearGradient id="kbfr1s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"></stop><stop offset=".45" stop-color="#fff" stop-opacity=".08"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient><linearGradient id="kbfr1e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fa8" stop-opacity="0"></stop><stop offset="1" stop-color="#1f5fa8" stop-opacity=".28"></stop></linearGradient></defs><path d="M14 22a10 10 0 0 1 10-10h44a10 10 0 0 1 7.5 3.4L84 25h88a10 10 0 0 1 10 10v95H14z" fill="url(#kbfr1b)"></path><path d="M24 13h44a9 9 0 0 1 6.8 3L83 26h89" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"></path><g clip-path="url(#kbfr1c)"><g class="paper p1"><rect x="36" y="24" width="74" height="96" rx="6" fill="#fff" stroke="#dfe8f2"></rect><path d="M48 44h40M48 54h48M48 64h32" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g><g class="paper p2"><rect x="88" y="30" width="72" height="92" rx="6" fill="#f7fbff" stroke="#dfe8f2"></rect><rect x="100" y="44" width="32" height="14" rx="3" fill="#bfe0fb"></rect><path d="M100 68h44M100 78h36" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g></g><g class="front"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z" fill="url(#kbfr1f)" fill-opacity=".95"></path><g clip-path="url(#kbfr1k)"><path d="M14 42h110L60 152H14z" fill="url(#kbfr1s)"></path><rect x="14" y="112" width="168" height="40" fill="url(#kbfr1e)"></rect></g><path d="M24.5 43.5h55l12 12h80.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"></path><path d="M14.8 64v74a11 11 0 0 0 11 11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"></path><circle cx="30" cy="136" r="3.2" fill="#fff" fill-opacity=".7"></circle></g></svg><div class="kb-badges" style="left: 14%; bottom: 11%; color: rgb(79, 159, 230);"><span class="kb-badge" title="GitHub" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">G</span><span class="kb-badge" title="Figma" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">F</span><span class="kb-badge" title="Notion" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">N</span></div></div><b>Components</b><span class="n">4 Files</span></div><div role="button" tabindex="0" class="kb-fc"><div style="position: relative; width: 100%; max-width: 196px; margin: 0px auto;"><svg width="100%" viewBox="0 0 196 160" aria-hidden="true" style="height: auto;"><defs><clipPath id="kbfr2c"><rect x="0" y="0" width="196" height="160"></rect></clipPath><clipPath id="kbfr2k"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z"></path></clipPath><linearGradient id="kbfr2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0f7"></stop><stop offset="1" stop-color="#3a8ae0"></stop></linearGradient><linearGradient id="kbfr2f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3dcfd"></stop><stop offset=".18" stop-color="#86c5f9"></stop><stop offset=".6" stop-color="#5aa6ef"></stop><stop offset="1" stop-color="#3c8de2"></stop></linearGradient><linearGradient id="kbfr2s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"></stop><stop offset=".45" stop-color="#fff" stop-opacity=".08"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient><linearGradient id="kbfr2e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fa8" stop-opacity="0"></stop><stop offset="1" stop-color="#1f5fa8" stop-opacity=".28"></stop></linearGradient></defs><path d="M14 22a10 10 0 0 1 10-10h44a10 10 0 0 1 7.5 3.4L84 25h88a10 10 0 0 1 10 10v95H14z" fill="url(#kbfr2b)"></path><path d="M24 13h44a9 9 0 0 1 6.8 3L83 26h89" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"></path><g clip-path="url(#kbfr2c)"><g class="paper p1"><rect x="36" y="24" width="74" height="96" rx="6" fill="#fff" stroke="#dfe8f2"></rect><path d="M48 44h40M48 54h48M48 64h32" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g><g class="paper p2"><rect x="88" y="30" width="72" height="92" rx="6" fill="#f7fbff" stroke="#dfe8f2"></rect><rect x="100" y="44" width="32" height="14" rx="3" fill="#bfe0fb"></rect><path d="M100 68h44M100 78h36" stroke="#d6e1ec" stroke-width="3" stroke-linecap="round"></path></g></g><g class="front"><path d="M14 52a10 10 0 0 1 10-10h56l12 12h80a10 10 0 0 1 10 10v74a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12z" fill="url(#kbfr2f)" fill-opacity=".95"></path><g clip-path="url(#kbfr2k)"><path d="M14 42h110L60 152H14z" fill="url(#kbfr2s)"></path><rect x="14" y="112" width="168" height="40" fill="url(#kbfr2e)"></rect></g><path d="M24.5 43.5h55l12 12h80.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"></path><path d="M14.8 64v74a11 11 0 0 0 11 11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"></path><circle cx="30" cy="136" r="3.2" fill="#fff" fill-opacity=".7"></circle></g></svg><div class="kb-badges" style="left: 14%; bottom: 11%; color: rgb(79, 159, 230);"><span class="kb-badge" title="Figma" style="background: rgb(255, 255, 255); color: rgb(74, 74, 74); border-color: rgb(159, 205, 246);">F</span></div></div><b>Type &amp; colour</b><span class="n">2 Files</span></div><button class="kb-fc new"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"></path></svg>New folder</button></div><h2 class="kb-h">Files <small>3</small></h2><div class="kb-table" role="table"><div class="kb-tr hd" role="row"><button>Name</button><button class="c-by">Added By</button><span class="c-src">Source</span><button class="c-date">Added<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5"></path></svg></button><button class="c-size">Size</button><span></span></div><div class="kb-tr row" role="row"><div style="min-width: 0px;"><button class="kb-fn"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#8a8a8a" stroke-width="1.4" stroke-linejoin="round" aria-label="PDF file" style="flex: 0 0 auto;"><path d="M5 2.5h6.5L15.5 6.5V17a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"></path><path d="M11.5 2.5v4h4"></path></svg><span>Brand-Guidelines.pdf</span></button></div><div class="kb-by c-by"><span class="kb-av" aria-hidden="true">AS</span><span style="overflow: hidden; text-overflow: ellipsis;">Alok S.</span></div><div class="kb-src c-src">Google Drive</div><div class="kb-muted c-date">Oct 2, 2026</div><div class="kb-muted c-size">4.2 MB</div><button class="kb-ib" aria-label="Actions for Brand-Guidelines.pdf"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"></circle><circle cx="8" cy="8" r="1.3"></circle><circle cx="12.5" cy="8" r="1.3"></circle></svg></button></div><div class="kb-tr row" role="row"><div style="min-width: 0px;"><button class="kb-fn"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#8a8a8a" stroke-width="1.4" stroke-linejoin="round" aria-label="FIG file" style="flex: 0 0 auto;"><path d="M5 2.5h6.5L15.5 6.5V17a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"></path><path d="M11.5 2.5v4h4"></path></svg><span>Logo-Usage.fig</span></button></div><div class="kb-by c-by"><span class="kb-av" aria-hidden="true">AR</span><span style="overflow: hidden; text-overflow: ellipsis;">Ananya Rao</span></div><div class="kb-src c-src">Figma</div><div class="kb-muted c-date">Sep 28, 2026</div><div class="kb-muted c-size">8.9 MB</div><button class="kb-ib" aria-label="Actions for Logo-Usage.fig"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"></circle><circle cx="8" cy="8" r="1.3"></circle><circle cx="12.5" cy="8" r="1.3"></circle></svg></button></div><div class="kb-tr row" role="row"><div style="min-width: 0px;"><button class="kb-fn"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#8a8a8a" stroke-width="1.4" stroke-linejoin="round" aria-label="MD file" style="flex: 0 0 auto;"><path d="M5 2.5h6.5L15.5 6.5V17a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"></path><path d="M11.5 2.5v4h4"></path></svg><span>Voice-and-Tone.md</span></button></div><div class="kb-by c-by"><span class="kb-av" aria-hidden="true">RK</span><span style="overflow: hidden; text-overflow: ellipsis;">Riya Kapoor</span></div><div class="kb-src c-src">Notion</div><div class="kb-muted c-date">Sep 21, 2026</div><div class="kb-muted c-size">18 KB</div><button class="kb-ib" aria-label="Actions for Voice-and-Tone.md"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"></circle><circle cx="8" cy="8" r="1.3"></circle><circle cx="12.5" cy="8" r="1.3"></circle></svg></button></div></div></div></main></div></div>
+<script src="demo.js"></script>
+<!-- Added to every live preview by build-live.mjs: the blue pointer from the videos in place of the system cursor
+     (mouse and trackpad only), and a soft tick and ring on each click. The pointer is a real CSS cursor, drawn by the
+     system like any cursor, so it moves with the mouse however busy the page is (a pointer drawn by script runs on
+     the page's main thread, which the library page and its previews share, and trailed behind); a cursor image also
+     keeps its size on screen however much the preview is scaled down. Where the component asks for the hand (its
+     own cursor: pointer for links, buttons, anything clickable; grab for anything to drag) the pointer becomes a
+     blue hand; in text fields the system's text cursor stays. -->
+<style>
+  html.cue-cur[data-cur="arrow"], html.cue-cur[data-cur="arrow"] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 29.5 29.5'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeDropShadow dx='0' dy='1.6' stdDeviation='1.4' flood-color='%232554dc' flood-opacity='.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M4.6 3.1c-.6-.3-1.3.3-1 1l6 16.4c.3.7 1.3.7 1.5 0l2.2-6.2c.1-.3.4-.6.7-.7l6.2-2.2c.7-.2.7-1.2 0-1.5z' fill='%233b6cf6' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto !important;
+  }
+  html.cue-cur[data-cur="hand"], html.cue-cur[data-cur="hand"] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeDropShadow dx='0' dy='1.2' stdDeviation='1' flood-color='%232554dc' flood-opacity='.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M7.6 4.3a1.6 1.6 0 0 1 3.2 0V9.6a1.4 1.4 0 0 1 2.8 0v.8a1.4 1.4 0 0 1 2.8 0v.8a1.3 1.3 0 0 1 2.6 0V15c0 3.6-2.6 6.5-6.2 6.5h-1.4c-2 0-3.3-.8-4.5-2.1L3.4 15.6a1.4 1.4 0 0 1 2.1-1.9l2.1 1.5z' fill='%233b6cf6' stroke='%23fff' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M10.8 9.8v3M13.6 10.6v2.6M16.4 11.4v2.2' stroke='%23fff' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") 9 3, pointer !important;
+  }
+  .cue-ring { position: fixed; z-index: 2147483646; pointer-events: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #3b6cf6; animation: cuering .5s ease-out forwards; }
+  @keyframes cuering { from { opacity: .8; transform: scale(.3); } to { opacity: 0; transform: scale(1.4); } }
+</style>
+<script>
+(function () {
+  // tell the page around the frame when the component is actually on screen (not just when the frame has loaded,
+  // which comes before a module has fetched its packages and rendered), so a card keeps its video until then
+  if (window.parent !== window) {
+    const t0 = Date.now();
+    const shown = () => {
+      if (window.__cueRunError) return 'cue-live-failed';
+      const r = document.getElementById('root');
+      const el = r && r.firstElementChild;
+      return el && r.getBoundingClientRect().height > 20 && el.getBoundingClientRect().height > 8 ? 'cue-live-ready' : '';
+    };
+    const look = () => {
+      const s = shown();
+      // two frames after it renders, so the first paint is done before the card swaps to it
+      if (s) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.parent.postMessage({ type: s }, location.origin) } catch {} }));
+      else if (Date.now() - t0 < 20000) setTimeout(look, 50);
+    };
+    look();
+  }
+  // In a library card (?card) the wheel belongs to the library page, never to the component: hand every wheel
+  // turn to the page around the frame (its smooth scroll, or a plain scroll) before the component can catch it,
+  // so a card never stops the page from scrolling. Clicks, drags and hovers still reach the component.
+  if (/[?&]card\b/.test(location.search)) {
+    // (and a card shows what fits, never a scrollbar)
+    document.documentElement.style.overflow = 'hidden';
+    addEventListener('wheel', (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      try {
+        const f = window.frameElement, P = window.parent;
+        const fwd = new P.WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true });
+        if (f && f.dispatchEvent(fwd)) P.scrollBy(e.deltaX, e.deltaY);
+      } catch {}
+    }, { capture: true, passive: false });
+  }
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const root = document.documentElement;
+  root.classList.add('cue-cur');
+  root.dataset.cur = 'arrow';
+  // which cursor the component itself asks for here: read with ours lifted for a moment (only when the pointer
+  // crosses into a new element, never on every move); a hand for anything clickable or draggable, the system's own
+  // cursor in text fields and for resize and the like, the blue arrow everywhere else
+  let over = null;
+  addEventListener('pointerover', (e) => {
+    const el = e.target;
+    if (el === over || !(el instanceof Element)) return;
+    over = el;
+    delete root.dataset.cur;
+    const asked = getComputedStyle(el).cursor;
+    const editable = el.closest('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]),textarea,[contenteditable=""],[contenteditable=true]');
+    const next = /^(pointer|grab|grabbing)$/.test(asked) ? 'hand' : editable || !/^(auto|default)$/.test(asked) ? '' : 'arrow';
+    if (next) root.dataset.cur = next;
+  }, { capture: true, passive: true });
+
+  // a short, soft tick: a bright click on top of a low tap, made here so there is no file to load
+  let ctx = null;
+  const tick = () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime, out = ctx.createGain();
+      out.gain.value = 0.16; out.connect(ctx.destination);
+      const hi = ctx.createOscillator(), hg = ctx.createGain();
+      hi.type = 'triangle'; hi.frequency.setValueAtTime(2400, t); hi.frequency.exponentialRampToValueAtTime(1200, t + 0.03);
+      hg.gain.setValueAtTime(0.0001, t); hg.gain.exponentialRampToValueAtTime(0.5, t + 0.002); hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      hi.connect(hg).connect(out); hi.start(t); hi.stop(t + 0.05);
+      const lo = ctx.createOscillator(), lg = ctx.createGain();
+      lo.type = 'sine'; lo.frequency.setValueAtTime(220, t); lo.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+      lg.gain.setValueAtTime(0.0001, t); lg.gain.exponentialRampToValueAtTime(0.6, t + 0.003); lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      lo.connect(lg).connect(out); lo.start(t); lo.stop(t + 0.08);
+    } catch {}
+  };
+  // the ring on a click, sized by the inverse of the preview's scale so it reads the same on screen (measured only
+  // here, on a click, never while the pointer moves)
+  addEventListener('pointerdown', (e) => {
+    let scale = 1;
+    try { const f = window.frameElement; if (f) scale = Math.max(0.1, f.getBoundingClientRect().width / innerWidth) } catch {}
+    const r = document.createElement('span'), s = 34 / scale;
+    r.className = 'cue-ring'; r.style.width = r.style.height = s + 'px';
+    r.style.left = e.clientX - s / 2 + 'px'; r.style.top = e.clientY - s / 2 + 'px'; r.style.borderWidth = 2 / scale + 'px';
+    document.body.appendChild(r); setTimeout(() => r.remove(), 600);
+    tick();
+  }, true);
+})();
+</script>
+
+
+</body></html>

@@ -1,8 +1,6 @@
 import { Agent } from '@mastra/core/agent'
 import { TaskSignalProvider } from '@mastra/core/signals'
-import { askUserTool } from '@mastra/core/tools'
 import { Memory } from '@mastra/memory'
-import { startScheduleTool, stopScheduleTool } from '../tools/schedule-tools'
 import { gmailSearchTool, gmailReadTool, calendarListTool, notionSearchTool } from '../tools/nango'
 import { memorySearchTool, memorySaveTool } from '../tools/memory'
 import { mekoClient } from '../mcp/meko'
@@ -55,7 +53,12 @@ Rules:
   model: ({ requestContext }) => plannerModel(requestContext),
   defaultOptions: {
     maxSteps: 20,
-    autoResumeSuspendedTools: true,
+    // NOTE: no autoResumeSuspendedTools and no ask_user — a suspended run
+    // in the fire-and-forget job pipeline would park the job until the
+    // worker timeout with no one to resume it. Approvals are the only
+    // human-in-the-loop mechanism (see jobs/runner.ts + approvals table).
+    // start/stop_schedule stay unregistered until the bots phase, behind
+    // the same approval path (tools/schedule-tools.ts).
   },
   memory: new Memory({
     options: {
@@ -66,9 +69,6 @@ Rules:
     },
   }),
   tools: {
-    ask_user: askUserTool,
-    start_schedule: startScheduleTool,
-    stop_schedule: stopScheduleTool,
     gmail_search: gmailSearchTool,
     gmail_read: gmailReadTool,
     calendar_list: calendarListTool,
