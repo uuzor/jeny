@@ -18,8 +18,10 @@ export type AiFile = {
   url?: string;
 };
 
+export type TrailItem = { label: string; body?: string };
+
 export type Msg =
   | { id: string; role: "user"; text: string; attachments?: { name: string; meta: string; color: string }[]; quote?: string }
-  | { id: string; role: "ai"; title: string; time: string; bodies: string[]; files?: AiFile[] }
+  | { id: string; role: "ai"; title: string; time: string; bodies: string[]; files?: AiFile[]; trail?: TrailItem[]; tools?: string[] }
   | { id: string; role: "ai"; widget: "email"; data: EmailData }
   | { id: string; role: "ai"; widget: "image"; data: ImageData };

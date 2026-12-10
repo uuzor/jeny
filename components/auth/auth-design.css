@@ -91,6 +91,11 @@
 .ad-row.cta .t{flex:none;text-align:left}
 .ad-row.cta .ad-logo{width:32px;height:32px}
 .ad-row.cta .ad-state{min-width:0}
+/* guest secondary pill: quiet outline under the primary Google pill */
+.ad .ad-row.cta.guest{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.ad .ad-row.cta.guest:hover{background:var(--chip)}
+.ad-row.cta.guest .t b{color:var(--ink)}
+.ad .ad-logo.guest-ic{border-radius:50%;background:var(--chip);color:var(--soft);font-size:15px;font-weight:600}
 .ad-spin{width:13px;height:13px;border-radius:50%;border:1.6px solid #d5d5d8;border-top-color:var(--ink);animation:adspin2 .7s linear infinite}
 @keyframes adspin2{to{transform:rotate(360deg)}}
 .ad .ad-link{margin-top:14px;align-self:flex-start;font-size:13px;color:var(--soft);text-decoration:underline;text-decoration-color:#c9c9cd;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}

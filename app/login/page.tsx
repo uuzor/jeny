@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { signIn } from "@/auth";
+import { signIn, guestEnabled } from "@/auth";
 import { getSessionUserId } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { AuthArt, GoogleIcon } from "@/components/auth/AuthArt";
@@ -75,11 +75,33 @@ async function LoginGate() {
               </span>
             </button>
           </form>
-        ) : (
+        ) : guestEnabled ? null : (
           <p className="ad-note" style={{ marginTop: 24 }}>
             Google sign-in is not configured yet. Set <code>AUTH_GOOGLE_ID</code>,{" "}
             <code>AUTH_GOOGLE_SECRET</code> and <code>AUTH_SECRET</code> (see infra/.env.example).
           </p>
+        )}
+        {guestEnabled && (
+          <form
+            className="ad-list"
+            style={{ marginTop: hasGoogle ? 10 : 24 }}
+            action={async () => {
+              "use server";
+              await signIn("guest", { redirectTo: "/app" });
+            }}
+          >
+            <button type="submit" className="ad-row cta guest">
+              <span className="ad-logo guest-ic" aria-hidden>
+                ?
+              </span>
+              <span className="t">
+                <b>Continue as guest</b>
+              </span>
+            </button>
+            <p className="ad-note" style={{ textAlign: "center", marginTop: 8 }}>
+              No account needed. Your guest memory lives in this browser.
+            </p>
+          </form>
         )}
       </div>
       <p className="ad-note" style={{ paddingBottom: 10 }}>Your connected accounts and memories stay yours. Jeny never trains on your data.</p>

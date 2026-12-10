@@ -44,7 +44,7 @@ export function ChatBody({
               ) : "widget" in m && (m as any).widget === "image" ? (
                 <ImageWidgetMessage key={m.id} msg={m as Extract<Msg, { widget: "image" }>} onClose={() => onWidgetClose?.(m.id)} />
               ) : (
-                <AiMessage key={m.id} msg={m as Extract<Msg, { role: "ai"; title: string }>} open={trailOpen[m.id] ?? false} onToggle={() => onToggleTrail(m.id)} searchOpen={searchOpen[m.id] ?? true} onSearchToggle={() => onToggleSearch(m.id)} onQuote={onQuote} onPreview={onPreviewFile} />
+                <AiMessage key={m.id} msg={m as Extract<Msg, { role: "ai"; title: string }>} open={trailOpen[m.id] ?? false} onToggle={() => onToggleTrail(m.id)} onPreview={onPreviewFile} />
               ),
             )}
             {isThinking && <ThinkingMessage />}

@@ -1,6 +1,6 @@
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
-import { requireUserId } from '../lib/requestUser'
+import { requireUserId, recordToolCall } from '../lib/requestUser'
 import { saveFacts, searchMemory } from '../lib/memory'
 
 // Agent memory tools (P5). memory_search is read-only and always available.
@@ -20,12 +20,16 @@ export const memorySearchTool = createTool({
     const userId = requireUserId(context, 'memory_search');
     try {
       const facts = await searchMemory(userId, inputData.query, inputData.topK);
-      return {
+      const res = {
         ok: true as const,
         facts: facts.map((f) => ({ fact: f.fact, source: f.source, subject: f.subject, score: Math.round(f.score * 1000) / 1000 })),
       };
+      recordToolCall(context, { name: 'memory_search', args: inputData, result: res });
+      return res;
     } catch (err: any) {
-      return { ok: false as const, error: String(err?.message ?? err).slice(0, 300) };
+      const res = { ok: false as const, error: String(err?.message ?? err).slice(0, 300) };
+      recordToolCall(context, { name: 'memory_search', args: inputData, result: res });
+      return res;
     }
   },
 });
@@ -52,9 +56,13 @@ export const memorySaveTool = createTool({
     const facts = inputData.facts.filter((f) => !banned.test(f.text) && !banned.test(f.source || ''));
     try {
       const { saved } = await saveFacts(userId, facts);
-      return { ok: true as const, saved, skipped: inputData.facts.length - facts.length };
+      const res = { ok: true as const, saved, skipped: inputData.facts.length - facts.length };
+      recordToolCall(context, { name: 'memory_save', args: inputData, result: res });
+      return res;
     } catch (err: any) {
-      return { ok: false as const, error: String(err?.message ?? err).slice(0, 300) };
+      const res = { ok: false as const, error: String(err?.message ?? err).slice(0, 300) };
+      recordToolCall(context, { name: 'memory_save', args: inputData, result: res });
+      return res;
     }
   },
 });

@@ -63,8 +63,8 @@ const page = await fetch(`${WEB}/settings`, { headers: { Cookie: cookie } });
 const html = await page.text();
 check('settings page 200', page.status === 200, String(page.status));
 check('renders Profile section', html.includes('Display name'), 'missing Display name');
-check('renders Danger zone', html.includes('Danger zone'), 'missing Danger zone');
-check('renders Connections', html.includes('Connections'), 'missing Connections');
+check('renders Agent & data segment', html.includes('Agent &amp; data') || html.includes('Agent & data'), 'missing segment');
+check('renders kb panel', html.includes('kb-tree') || html.includes('Search settings'), 'missing kb panel');
 
 // tools list + toggle round-trip
 const toolsRes = await fetch(`${WEB}/api/tools`, { headers: { Cookie: cookie } });

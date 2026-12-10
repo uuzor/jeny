@@ -3,6 +3,7 @@ import { TaskSignalProvider } from '@mastra/core/signals'
 import { Memory } from '@mastra/memory'
 import { gmailSearchTool, gmailReadTool, calendarListTool, notionSearchTool } from '../tools/nango'
 import { memorySearchTool, memorySaveTool } from '../tools/memory'
+import { taskCreateTool, taskListTool, taskCompleteTool, noteCreateTool, noteListTool } from '../tools/board'
 import { mekoClient } from '../mcp/meko'
 import { plannerModel, modelFor, STABLE_PREFIX } from '../lib/modelRouter'
 
@@ -46,6 +47,7 @@ Rules:
 - When you propose a plan change, explain why in one short sentence and cite the source (memory, email, event).
 - Prefer reusing shared knowledge (e.g. a scholarship another household already researched) over re-searching.
 - Save durable facts about the user with memory_save (people, goals, preferences, decisions) — always with the source. Never save secrets, tokens, or credentials.
+- Track commitments on the user's Board: task_create for to-dos (check task_list first to avoid duplicates), task_complete when done; note_create for quick jottings that are not durable facts. Board writes need no approval.
 - If you cannot cite a source, say you don't know yet and offer to find out as a job.`,
   // P3 router: cheap Flash by default; frontier only when server-side
   // RequestContext marks modelTier='frontier' / complexity='high', or a
@@ -75,6 +77,11 @@ Rules:
     notion_search: notionSearchTool,
     memory_search: memorySearchTool,
     memory_save: memorySaveTool,
+    task_create: taskCreateTool,
+    task_list: taskListTool,
+    task_complete: taskCompleteTool,
+    note_create: noteCreateTool,
+    note_list: noteListTool,
     ...(await loadMekoTools()),
   },
   signals: [new TaskSignalProvider()],

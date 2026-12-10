@@ -25,6 +25,7 @@ export type Job = {
   approval_sources?: unknown;
   approval_status: string | null;
   expires_at: string | null;
+  sources?: unknown;
 };
 
 export type JobDecision = "approve" | "reject" | "retry";
@@ -75,10 +76,11 @@ export function useJobs() {
 
 // Single job: enabled only with an id, stops polling at a terminal status.
 export function useJob(id: string | null | undefined) {
+  const jobId = id && id !== "undefined" ? id : null;
   return useQuery({
-    queryKey: jobKeys.detail(id ?? ""),
-    enabled: Boolean(id),
-    queryFn: () => apiJson<{ ok: true; job: Job }>(`/api/jobs/${id}`),
+    queryKey: jobKeys.detail(jobId ?? ""),
+    enabled: Boolean(jobId),
+    queryFn: () => apiJson<{ ok: true; job: Job }>(`/api/jobs/${jobId}`),
     staleTime: 2_000,
     refetchInterval: (query) => {
       const status = query.state.data?.job.status;

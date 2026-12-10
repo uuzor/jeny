@@ -2,6 +2,7 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 import type { AiFile, Msg } from "./types";
 import type { Bot } from "@/components/bots/types";
+import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, useJobs, useSendChat, TERMINAL_STATUSES } from "./jobs";
 
 type AppState = {
@@ -187,6 +188,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Slow is fine — Running → Needs you → Done, right here in the stream.
   const sendChat = useSendChat();
   const jobsQuery = useJobs();
+  const queryClient = useQueryClient();
   const [trackedJobIds, setTrackedJobIds] = useState<string[]>([]);
   const announcedRef = useRef(new Map<string, string>());
 
@@ -195,6 +197,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsThinking(true);
     setSugOpen(false);
   }, []);
+
+  // Real tool-call trail from the job row (persisted by the runner) —
+  // replaces the old demo steps in the thinking trail.
+  const trailFromJob = (job: { sources?: unknown }): { trail: { label: string; body?: string }[]; tools: string[] } => {
+    const raw: any[] = Array.isArray(job.sources) ? (job.sources as any[]) : [];
+    const toolEntries = raw.filter((s) => s?.kind === "tool");
+    const trail = toolEntries.map((s) => ({ label: String(s.name || "tool"), body: s.result ? String(s.result).slice(0, 180) : undefined }));
+    const planner = raw.find((s) => s?.kind === "planner" && "verified" in s);
+    if (planner) {
+      trail.push({
+        label: planner.verified ? "Verified against sources" : "Verification flagged issues",
+        body: Array.isArray(planner.issues) && planner.issues.length ? planner.issues.join("; ").slice(0, 200) : undefined,
+      });
+    }
+    return { trail, tools: toolEntries.map((s) => String(s.name || "tool")) };
+  };
 
   useEffect(() => {
     const jobs = jobsQuery.data?.jobs;
@@ -211,16 +229,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (TERMINAL_STATUSES.has(job.status)) {
         if (announcedRef.current.get(id) !== job.status) {
           announcedRef.current.set(id, job.status);
+          void queryClient.invalidateQueries({ queryKey: ["board"] });
+          const { trail, tools } = trailFromJob(job);
           setMessages((p) => [
             ...p,
             job.status === "done"
-              ? { id: `a${job.id}-done`, role: "ai", title: "Done", time: "0:00", bodies: [job.result || "Done — see your Board."] }
+              ? { id: `a${job.id}-done`, role: "ai", title: "Done", time: "0:00", bodies: [job.result || "Done — see your Board."], trail, tools }
               : {
                   id: `a${job.id}-${job.status}`,
                   role: "ai",
                   title: job.status === "rejected" ? "Rejected" : "Could not finish",
                   time: "0:00",
                   bodies: [job.error || job.result || "Something went wrong. You can retry it from the Jobs panel on your Board."],
+                  trail,
+                  tools,
                 },
           ]);
         }
@@ -229,6 +251,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         anyActive = true;
         if (job.status === "needs_approval" && announcedRef.current.get(id) !== "approval") {
           announcedRef.current.set(id, "approval");
+          const { trail, tools } = trailFromJob(job);
           setMessages((p) => [
             ...p,
             {
@@ -237,6 +260,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               title: "Needs your approval",
               time: "0:00",
               bodies: [`${job.user_summary || job.draft || "I have a plan ready."} Approve or reject it on the card below — nothing runs until you do.`],
+              trail,
+              tools,
             },
           ]);
         }

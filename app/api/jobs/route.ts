@@ -10,7 +10,7 @@ export async function GET() {
   try {
     const jobs = await withUser(userId, async (db) => {
       const { rows } = await db.query(
-        `SELECT j.id, j.kind, j.status, j.input_message, j.plan, j.draft, j.result, j.error,
+        `SELECT j.id, j.kind, j.status, j.input_message, j.plan, j.draft, j.result, j.error, j.sources,
                 j.attempts, j.created_at, j.updated_at, j.finished_at,
                 a.id AS approval_id, a.action, a.user_summary, a.cost_estimate, a.sources AS approval_sources,
                 a.status AS approval_status, a.expires_at

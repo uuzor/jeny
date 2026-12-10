@@ -58,10 +58,10 @@ export function UserMessage({ msg, onQuote }: { msg: Extract<Msg, { role: "user"
   );
 }
 
-export function AiMessage({ msg, open, onToggle, searchOpen, onSearchToggle, onQuote, onPreview }: { msg: { id: string; role: "ai"; title: string; time: string; bodies: string[]; files?: import("@/lib/types").AiFile[] }; open: boolean; onToggle: () => void; searchOpen: boolean; onSearchToggle: () => void; onQuote: (t: string) => void; onPreview?: (f: import("@/lib/types").AiFile) => void }) {
+export function AiMessage({ msg, open, onToggle, onPreview }: { msg: { id: string; role: "ai"; title: string; time: string; bodies: string[]; files?: import("@/lib/types").AiFile[]; trail?: { label: string; body?: string }[]; tools?: string[] }; open: boolean; onToggle: () => void; onPreview?: (f: import("@/lib/types").AiFile) => void }) {
   return (
     <div className="msg ai" style={{ marginBottom: 16 }}>
-      <ThinkingTrail title={msg.title} time={msg.time} bodies={msg.bodies} open={open} onToggle={onToggle} searchOpen={searchOpen} onSearchToggle={onSearchToggle} onQuote={onQuote} />
+      <ThinkingTrail title={msg.title} time={msg.time} bodies={msg.bodies} open={open} onToggle={onToggle} trail={msg.trail} tools={msg.tools} />
       {msg.files && msg.files.length > 0 && onPreview && (
         <div style={{ marginTop: 12 }}>
           <div className="ai-files" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

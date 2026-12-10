@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { createTool } from '@mastra/core/tools'
 import { Nango } from '@nangohq/node'
 import { z } from 'zod'
+import { recordToolCall } from '../lib/requestUser'
 
 // Nango backend SDK per https://nango.dev/docs/reference/backend/backend-sdk/node
 // Self-hosted FREE tier (Auth + Proxy) — see infra/docker-compose.yml.
@@ -79,12 +80,18 @@ async function proxyAllowlisted(
   method: string,
   endpoint: string,
   kind: 'read' | 'write',
-  opts?: { data?: Record<string, unknown>; params?: Record<string, string | number> },
+  opts?: { data?: Record<string, unknown>; params?: Record<string, string | number>; toolName?: string; trailContext?: any; trailArgs?: unknown },
 ) {
   assertAllowed(integration, method, endpoint, kind)
+  const traced = (res: any) => {
+    if (opts?.toolName && opts?.trailContext) {
+      recordToolCall(opts.trailContext, { name: opts.toolName, args: opts.trailArgs ?? opts.params ?? opts.data ?? {}, result: res })
+    }
+    return res
+  }
   const connectionId = await lookupConnectionId(userId, integration)
   if (!connectionId) {
-    return { ok: false as const, error: 'not_connected' as const, hint: `Enable ${integration} in Chat → Tools, then retry.` }
+    return traced({ ok: false as const, error: 'not_connected' as const, hint: `Enable ${integration} in Chat → Tools, then retry.` })
   }
   try {
     // GET query strings go in `params` (per the SDK's ProxyConfiguration
@@ -97,14 +104,14 @@ async function proxyAllowlisted(
       ...(opts?.data !== undefined ? { data: opts.data } : {}),
       ...(opts?.params !== undefined ? { params: opts.params } : {}),
     } as any)
-    return { ok: true as const, data: (res as any)?.data ?? res }
+    return traced({ ok: true as const, data: (res as any)?.data ?? res })
   } catch (err: any) {
-    return {
+    return traced({
       ok: false as const,
       error: 'proxy_failed' as const,
       status: err?.response?.status ?? null,
       detail: err?.response?.data ?? String(err?.message ?? err),
-    }
+    })
   }
 }
 
@@ -142,6 +149,9 @@ export const gmailSearchTool = createTool({
     const userId = requireUserId(context, 'gmail_search')
     return proxyAllowlisted(userId, 'gmail', 'GET', '/gmail/v1/users/me/messages', 'read', {
       params: { q: inputData.q, maxResults: inputData.maxResults },
+      toolName: 'gmail_search',
+      trailContext: context,
+      trailArgs: inputData,
     })
   },
 })
@@ -152,7 +162,11 @@ export const gmailReadTool = createTool({
   inputSchema: z.object({ id: z.string().regex(idRe) }),
   execute: async (inputData, context) => {
     const userId = requireUserId(context, 'gmail_read')
-    return proxyAllowlisted(userId, 'gmail', 'GET', `/gmail/v1/users/me/messages/${inputData.id}`, 'read')
+    return proxyAllowlisted(userId, 'gmail', 'GET', `/gmail/v1/users/me/messages/${inputData.id}`, 'read', {
+      toolName: 'gmail_read',
+      trailContext: context,
+      trailArgs: inputData,
+    })
   },
 })
 
@@ -174,6 +188,9 @@ export const calendarListTool = createTool({
         maxResults: inputData.maxResults,
         ...(inputData.timeMax ? { timeMax: inputData.timeMax } : {}),
       },
+      toolName: 'calendar_list',
+      trailContext: context,
+      trailArgs: inputData,
     })
   },
 })
@@ -189,6 +206,9 @@ export const notionSearchTool = createTool({
     const userId = requireUserId(context, 'notion_search')
     return proxyAllowlisted(userId, 'notion', 'POST', '/v1/search', 'read', {
       data: { query: inputData.query, page_size: inputData.page_size },
+      toolName: 'notion_search',
+      trailContext: context,
+      trailArgs: inputData,
     })
   },
 })

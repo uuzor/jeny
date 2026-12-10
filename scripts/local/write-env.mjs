@@ -35,7 +35,9 @@ const set = (map, key, value) => { if (value && !map.get(key)) map.set(key, valu
 
 const desiredWeb = {
   AUTH_SECRET: web.get('AUTH_SECRET') || randomBytes(32).toString('base64'),
-  AUTH_URL: 'http://localhost:3000',
+  // No AUTH_URL locally: Auth.js derives the origin from the request host
+  // (trustHost), so callbacks follow whatever port serves the app (:3001
+  // when :3000 is taken). Pin AUTH_URL only in production deploys.
   AUTH_GOOGLE_ID: backend.get('GOOGLE_CLIENT_ID') || web.get('AUTH_GOOGLE_ID') || '',
   AUTH_GOOGLE_SECRET: backend.get('GOOGLE_CLIENT_SECRET') || web.get('AUTH_GOOGLE_SECRET') || '',
   DATABASE_URL: dbUrl,
