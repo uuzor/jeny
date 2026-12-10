@@ -170,7 +170,8 @@ export async function runOneJob(): Promise<RunOutcome> {
       activeTools: activeTools as any,
       // GLM-5.3-Flash spends part of the budget on reasoning tokens; the
       // default cap truncates before any text/tool call is produced.
-      modelSettings: { maxOutputTokens: 8192 },
+      // 16384: streams occasionally burn >8192 on reasoning before acting.
+      modelSettings: { maxOutputTokens: 16384 },
     })
     const byId = new Map<string, ExtractedCall>()
     for await (const chunk of stream.fullStream) {
